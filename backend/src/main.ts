@@ -1,0 +1,24 @@
+import { NestFactory } from '@nestjs/core'
+import { NodeAdapter } from '@nestjs/platform-node'
+import { ConfigService } from '@nestjs/config'
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
+import { AppModule } from './app/app.module.js'
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule, new NodeAdapter())
+  const config = app.get(ConfigService)
+  app.enableCors({ origin: config.get<string>('FRONTEND_URL') })
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('GreenMap API')
+    .setVersion('0.1')
+    .build()
+  SwaggerModule.setup(
+    'api/docs',
+    app,
+    SwaggerModule.createDocument(app, swaggerConfig),
+  )
+
+  await app.listen(config.get<number>('PORT')!)
+}
+await bootstrap()
