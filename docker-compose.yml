@@ -1,12 +1,9 @@
 services:
   database:
     image: postgis/postgis:16-3.4
-    environment:
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_NAME}
+    env_file: ./backend/.env
     ports:
-      - '${DB_PORT}:5432'
+      - '${DATABASE_PORT}:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -19,10 +16,18 @@ services:
     build: ./backend
     env_file: ./backend/.env
     ports:
-      - '${PORT}:${PORT}'
+      - '${BACKEND_PORT}:4000'
     depends_on:
       database:
         condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    env_file: ./frontend/.env
+    ports:
+      - '${FRONTEND_PORT}:3000'
+    depends_on:
+      - backend
 
 volumes:
   pgdata:
