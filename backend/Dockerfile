@@ -2,6 +2,8 @@ FROM node:24-slim AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
+COPY --from=shared . /shared
+COPY --from=scripts . /scripts
 COPY . .
 RUN npm run build
 

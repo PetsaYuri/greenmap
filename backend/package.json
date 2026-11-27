@@ -6,12 +6,15 @@
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
+  "prettier": "../shared/.prettierrc.json",
   "scripts": {
+    "prebuild": "node ../scripts/sync-shared.mjs",
     "build": "nest build",
     "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\"",
+    "prestart": "node ../scripts/sync-shared.mjs",
     "start": "nest start",
-    "start:dev": "nest start --watch",
+    "start:dev": "node ../scripts/sync-shared.mjs --watch -- nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "lint": "oxlint src/"
