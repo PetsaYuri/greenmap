@@ -2,8 +2,10 @@
   "name": "frontend",
   "version": "0.1.0",
   "private": true,
+  "prettier": "../shared/.prettierrc.json",
   "scripts": {
-    "dev": "next dev",
+    "dev": "node ../scripts/sync-shared.mjs --watch -- next dev",
+    "prebuild": "node ../scripts/sync-shared.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

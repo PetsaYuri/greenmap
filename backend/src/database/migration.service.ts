@@ -65,7 +65,9 @@ export class MigrationService implements OnModuleInit {
     return files
       .flatMap((file) => {
         const match = MIGRATION_FILE.exec(file)
-        return match ? [{ version: Number(match[1]), name: match[2], file }] : []
+        return match
+          ? [{ version: Number(match[1]), name: match[2], file }]
+          : []
       })
       .sort((a, b) => a.version - b.version)
   }

@@ -5,4 +5,5 @@ dist
 *.log
 *.tsbuildinfo
 next-env.d.ts
+**/src/shared/
 .DS_Store
