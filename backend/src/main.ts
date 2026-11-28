@@ -1,3 +1,4 @@
+import { ValidationPipe } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { NodeAdapter } from '@nestjs/platform-node'
 import { ConfigService } from '@nestjs/config'
@@ -8,6 +9,9 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, new NodeAdapter())
   const config = app.get(ConfigService)
   app.enableCors({ origin: config.get<string>('FRONTEND_URL') })
+  app.useGlobalPipes(
+    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }),
+  )
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('GreenMap API')
