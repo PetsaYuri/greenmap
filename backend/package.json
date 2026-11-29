@@ -11,13 +11,18 @@
     "prebuild": "node ../scripts/sync-shared.mjs",
     "build": "nest build",
     "deploy": "nest deploy",
-    "format": "prettier --write \"src/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "prestart": "node ../scripts/sync-shared.mjs",
     "start": "nest start",
     "start:dev": "node ../scripts/sync-shared.mjs --watch -- nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "lint": "oxlint src/"
+    "lint": "oxlint src/ test/",
+    "pretest": "node ../scripts/sync-shared.mjs",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:watch": "node ../scripts/sync-shared.mjs --watch -- node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
+    "pretest:cov": "node ../scripts/sync-shared.mjs",
+    "test:cov": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
@@ -35,13 +40,17 @@
     "typeorm": "^1.1.3"
   },
   "devDependencies": {
+    "@jest/globals": "^30.5.2",
     "@nestjs/cli": "^12.0.0",
     "@nestjs/mau": "^0.2.6",
     "@nestjs/schematics": "^12.0.0",
+    "@nestjs/testing": "^12.6.3",
     "@types/node": "^24.0.0",
+    "jest": "^30.5.2",
     "oxlint": "^1.58.0",
     "prettier": "^3.4.2",
     "source-map-support": "^0.5.21",
+    "ts-jest": "^29.4.15",
     "typescript": "^6.0.2"
   }
 }
