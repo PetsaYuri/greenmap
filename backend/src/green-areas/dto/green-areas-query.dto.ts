@@ -1,0 +1,34 @@
+import { ApiPropertyOptional } from '@nestjs/swagger'
+import { Transform, Type } from 'class-transformer'
+import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsPositive,
+} from 'class-validator'
+import { toNumberArray } from '../../utils/functions/to-number-array.js'
+
+export class GreenAreasQueryDto {
+  @ApiPropertyOptional({ type: Number, description: 'City id' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @IsPositive()
+  cityId?: number
+
+  @ApiPropertyOptional({
+    type: String,
+    description:
+      'minLon, minLat, maxLon, maxLat, for example: 22.27, 48.60, 22.32, 48.64',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => toNumberArray(value))
+  @IsArray()
+  @ArrayMinSize(4)
+  @ArrayMaxSize(4)
+  @IsNumber({}, { each: true })
+  bbox?: number[]
+}
