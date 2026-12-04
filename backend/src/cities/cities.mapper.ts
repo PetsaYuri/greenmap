@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { plainToInstance } from 'class-transformer'
-import { GeoJsonType } from '../geojson/enums/geojson-type.enum.js'
+import { GeoJsonType } from '../utils/geojson/enums/geojson-type.enum.js'
 import { CityEntity } from './city.entity.js'
 import { CityFeatureDto } from './dto/city-feature.dto.js'
 import { CityDto } from './dto/city.dto.js'

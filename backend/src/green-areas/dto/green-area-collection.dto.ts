@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger'
 import { Type } from 'class-transformer'
-import { GeoJsonType } from '../../geojson/enums/geojson-type.enum.js'
+import { GeoJsonType } from '../../utils/geojson/enums/geojson-type.enum.js'
 import { GreenAreaFeatureDto } from './green-area-feature.dto.js'
 
 export class GreenAreaCollectionDto {

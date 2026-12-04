@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 import { TypeOrmModule } from '@nestjs/typeorm'
-import { OsmModule } from '../osm/osm.module.js'
+import { OsmModule } from '../utils/osm/osm.module.js'
 import { CitiesController } from './cities.controller.js'
 import { CitiesMapper } from './cities.mapper.js'
 import { CitiesService } from './cities.service.js'
