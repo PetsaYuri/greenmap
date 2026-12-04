@@ -7,6 +7,7 @@ import { DatabaseModule } from '../database/database.module.js'
 import { ModelParamsModule } from '../model-params/model-params.module.js'
 import { AppController } from './app.controller.js'
 import { AppService } from './app.service.js'
+import { GreenAreasModule } from '../green-areas/green-areas.module.js'
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { AppService } from './app.service.js'
     DatabaseModule,
     ModelParamsModule,
     CitiesModule,
+    GreenAreasModule,
   ],
   controllers: [AppController],
   providers: [AppService],
