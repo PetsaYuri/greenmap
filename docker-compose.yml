@@ -19,6 +19,8 @@ services:
         shared: ./shared
         scripts: ./scripts
     env_file: ./backend/.env
+    volumes:
+      - ./data:/data:ro
     ports:
       - '${BACKEND_PORT}:4000'
     depends_on:

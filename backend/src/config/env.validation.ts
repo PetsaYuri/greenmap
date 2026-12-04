@@ -8,4 +8,6 @@ export const envValidationSchema = Joi.object({
   POSTGRES_USER: Joi.string().required(),
   POSTGRES_PASSWORD: Joi.string().required(),
   POSTGRES_DB: Joi.string().required(),
+  CITY_OSM_RELATION_ID: Joi.number().integer().positive().required(),
+  GEODATA_FILE: Joi.string().required(),
 })
