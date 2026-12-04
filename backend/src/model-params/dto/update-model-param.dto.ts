@@ -1,4 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger'
+import { Expose } from 'class-transformer'
 import {
   IsNumber,
   IsOptional,
@@ -21,7 +22,9 @@ export class UpdateModelParamDto {
   @Max(Number.MAX_SAFE_INTEGER)
   value?: number
 
+  @Expose({ name: 'min_value', toClassOnly: true })
   @ApiPropertyOptional({
+    name: 'min_value',
     type: Number,
     minimum: 0,
     maximum: Number.MAX_SAFE_INTEGER,
@@ -33,7 +36,9 @@ export class UpdateModelParamDto {
   @Max(Number.MAX_SAFE_INTEGER)
   minValue?: number | null
 
+  @Expose({ name: 'max_value', toClassOnly: true })
   @ApiPropertyOptional({
+    name: 'max_value',
     type: Number,
     minimum: 0,
     maximum: Number.MAX_SAFE_INTEGER,
