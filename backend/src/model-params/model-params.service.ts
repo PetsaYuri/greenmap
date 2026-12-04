@@ -14,42 +14,59 @@ import { ModelParamsMapper } from './model-params.mapper.js'
 export class ModelParamsService {
   constructor(
     @InjectRepository(ModelParam)
-    private readonly repository: Repository<ModelParam>,
-    private readonly mapper: ModelParamsMapper,
+    private readonly modelParamRepository: Repository<ModelParam>,
+    private readonly modelParamsMapper: ModelParamsMapper,
   ) {}
 
   async findAll(): Promise<ReadModelParamDto[]> {
-    const params = await this.repository.find({ order: { key: 'ASC' } })
-    return params.map((param) => this.mapper.toReadDto(param))
+    const modelParams = await this.modelParamRepository.find({
+      order: { key: 'ASC' },
+    })
+
+    return modelParams.map((modelParam) =>
+      this.modelParamsMapper.toReadDto(modelParam),
+    )
   }
 
   async findByKey(key: string): Promise<ReadModelParamDto> {
-    return this.mapper.toReadDto(await this.loadEntityOrThrow(key))
+    const modelParam = await this.loadEntityOrThrow(key)
+
+    return this.modelParamsMapper.toReadDto(modelParam)
   }
 
   async update(key: string, changes: UpdateModelParamDto): Promise<ModelParam> {
-    const param = await this.loadEntityOrThrow(key)
+    const modelParam = await this.loadEntityOrThrow(key)
+    const updatedModelParam = this.modelParamRepository.merge(
+      modelParam,
+      changes,
+    )
 
-    const updated = this.repository.merge(param, changes)
-    this.assertValueWithinMinMax(updated)
-    return this.repository.save(updated)
+    this.assertValueWithinMinMax(updatedModelParam)
+
+    return this.modelParamRepository.save(updatedModelParam)
   }
 
   private async loadEntityOrThrow(key: string): Promise<ModelParam> {
-    const param = await this.repository.findOneBy({ key })
-    if (!param) {
+    const modelParam = await this.modelParamRepository.findOneBy({ key })
+
+    if (!modelParam) {
       throw new NotFoundException(`Model parameter "${key}" not found`)
     }
-    return param
+
+    return modelParam
   }
 
   private assertValueWithinMinMax({ value, minValue, maxValue }: ModelParam) {
-    if (minValue === null && maxValue === null) return
+    if (minValue === null && maxValue === null) {
+      return
+    }
+
     if (minValue === null || maxValue === null) {
       throw new BadRequestException(
         'minValue and maxValue must be set together or both be null',
       )
     }
+
     if (value < minValue || value > maxValue) {
       throw new BadRequestException(
         `value must be between ${minValue} and ${maxValue}`,
