@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger'
+import { Expose } from 'class-transformer'
 import { AgeCategory } from '../../shared/enums/age-category.js'
 import { GreenType } from '../../shared/enums/green-type.js'
 
@@ -17,7 +18,13 @@ export class GreenAreaPropertiesDto {
   })
   type: GreenType
 
-  @ApiProperty({ type: Number, nullable: true, example: null })
+  @Expose({ name: 'crown_share', toPlainOnly: true })
+  @ApiProperty({
+    name: 'crown_share',
+    type: Number,
+    nullable: true,
+    example: null,
+  })
   crownShare: number | null
 
   @ApiProperty({
@@ -28,6 +35,7 @@ export class GreenAreaPropertiesDto {
   })
   age: AgeCategory
 
-  @ApiProperty({ type: Number, example: 12500 })
+  @Expose({ name: 'area_square_meters', toPlainOnly: true })
+  @ApiProperty({ name: 'area_square_meters', type: Number, example: 12500 })
   areaSquareMeters: number
 }

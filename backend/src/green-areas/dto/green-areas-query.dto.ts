@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger'
-import { Transform, Type } from 'class-transformer'
+import { Expose, Transform, Type } from 'class-transformer'
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -12,7 +12,12 @@ import {
 import { toNumberArray } from '../../utils/functions/to-number-array.js'
 
 export class GreenAreasQueryDto {
-  @ApiPropertyOptional({ type: Number, description: 'City id' })
+  @Expose({ name: 'city_id', toClassOnly: true })
+  @ApiPropertyOptional({
+    name: 'city_id',
+    type: Number,
+    description: 'City id',
+  })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
