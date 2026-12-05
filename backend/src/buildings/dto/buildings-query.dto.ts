@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
+import { ApiPropertyOptional } from '@nestjs/swagger'
 import { Expose, Transform, Type } from 'class-transformer'
 import {
   ArrayMaxSize,
@@ -25,15 +25,16 @@ export class BuildingsQueryDto extends AppPaginationQueryDto {
   @IsPositive()
   cityId?: number
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
     description:
       'minLon, minLat, maxLon, maxLat, for example: 22.29, 48.61, 22.31, 48.63',
   })
+  @IsOptional()
   @Transform(({ value }: { value: unknown }) => toNumberArray(value))
   @IsArray()
   @ArrayMinSize(4)
   @ArrayMaxSize(4)
   @IsNumber({}, { each: true })
-  bbox: number[]
+  bbox?: number[]
 }

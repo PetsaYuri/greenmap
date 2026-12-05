@@ -34,14 +34,18 @@ export class BuildingsService {
     buildingsQuery: BuildingsQueryDto,
   ): Promise<AppResponse<BuildingCollectionDto>> {
     const { cityId, bbox, page, size } = buildingsQuery
-    const [minLon, minLat, maxLon, maxLat] = bbox
-    const buildingQuery = this.createReadQuery().where(
-      'ST_Intersects(building.area_boundary, ST_MakeEnvelope(:minLon, :minLat, :maxLon, :maxLat, 4326))',
-      { minLon, minLat, maxLon, maxLat },
-    )
+    const buildingQuery = this.createReadQuery()
 
     if (cityId) {
       buildingQuery.andWhere('building.cityId = :cityId', { cityId })
+    }
+
+    if (bbox) {
+      const [minLon, minLat, maxLon, maxLat] = bbox
+      buildingQuery.andWhere(
+        'ST_Intersects(building.area_boundary, ST_MakeEnvelope(:minLon, :minLat, :maxLon, :maxLat, 4326))',
+        { minLon, minLat, maxLon, maxLat },
+      )
     }
 
     const total = await buildingQuery.getCount()

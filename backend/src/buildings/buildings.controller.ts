@@ -33,7 +33,7 @@ export class BuildingsController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Get the buildings of a map area' })
+  @ApiOperation({ summary: 'Get buildings, filtered by city and map area' })
   @ApiAppResponse(BuildingCollectionDto, { paginated: true })
   @ApiBadRequestResponse({ description: 'Invalid city_id, bbox, page or size' })
   findAll(
