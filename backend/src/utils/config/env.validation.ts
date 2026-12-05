@@ -10,5 +10,10 @@ export const envValidationSchema = Joi.object({
   POSTGRES_DB: Joi.string().required(),
   CITY_OSM_RELATION_ID: Joi.number().integer().positive().required(),
   GEODATA_FILE: Joi.string().required(),
+  BUILDINGS_IMPORT_BATCH_SIZE: Joi.number()
+    .integer()
+    .min(1)
+    .max(16000)
+    .required(),
   APP_PAGINATION_EXCLUDED_PATHS: Joi.string().required(),
 })

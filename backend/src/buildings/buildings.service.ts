@@ -1,4 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import { InjectRepository } from '@nestjs/typeorm'
 import { Repository, SelectQueryBuilder } from 'typeorm'
 import { CitiesService } from '../cities/cities.service.js'
@@ -15,8 +16,6 @@ import { BuildingsQueryDto } from './dto/buildings-query.dto.js'
 import type { BuildingCandidate } from './interfaces/building-candidate.interface.js'
 import { SELECT_BUILDINGS_IN_CITY_QUERY } from './queries/select-buildings-in-city.query.js'
 
-const IMPORT_BATCH_SIZE = 1000
-
 @Injectable()
 export class BuildingsService {
   private readonly logger = new Logger(BuildingsService.name)
@@ -28,6 +27,7 @@ export class BuildingsService {
     private readonly geodataFileReader: GeodataFileReader,
     private readonly buildingsMapper: BuildingsMapper,
     private readonly appPaginationMapper: AppPaginationMapper,
+    private readonly configService: ConfigService,
   ) {}
 
   async findAll(
@@ -94,11 +94,14 @@ export class BuildingsService {
       .map((osmFeature) => this.buildingsMapper.toCandidate(osmFeature))
       .filter((candidate) => candidate !== null)
     const storedKeys = await this.findStoredKeys(cityId)
+    const importBatchSize = this.configService.get<number>(
+      'BUILDINGS_IMPORT_BATCH_SIZE',
+    )!
 
     let createdCount = 0
     let updatedCount = 0
 
-    for (const batch of splitIntoBatches(candidates, IMPORT_BATCH_SIZE)) {
+    for (const batch of splitIntoBatches(candidates, importBatchSize)) {
       const candidatesInCity = await this.selectInCity(batch, cityId)
       const batchUpdatedCount = candidatesInCity.filter((candidate) =>
         storedKeys.has(this.toOsmKey(candidate)),
