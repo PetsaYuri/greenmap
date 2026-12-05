@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
 import { ConfigModule, ConfigService } from '@nestjs/config'
 import { TypeOrmModule } from '@nestjs/typeorm'
+import { BuildingsModule } from '../buildings/buildings.module.js'
 import { CitiesModule } from '../cities/cities.module.js'
 import { envValidationSchema } from '../utils/config/env.validation.js'
 import { DatabaseModule } from '../utils/database/database.module.js'
@@ -34,6 +35,7 @@ import { GreenAreasModule } from '../green-areas/green-areas.module.js'
     ModelParamsModule,
     CitiesModule,
     GreenAreasModule,
+    BuildingsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
