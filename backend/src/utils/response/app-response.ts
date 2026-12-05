@@ -1,6 +1,7 @@
+import type { AppResponseBody } from '../../shared/interfaces/app-response-body.interface.js'
 import { AppPaginationDto } from '../pagination/dto/app-pagination.dto.js'
 
-export class AppResponse<T> {
+export class AppResponse<T> implements AppResponseBody<T> {
   data: T
   pagination: AppPaginationDto | null
 

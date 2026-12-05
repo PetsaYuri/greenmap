@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger'
+import type { AppPagination } from '../../../shared/interfaces/app-pagination.interface.js'
 
-export class AppPaginationDto {
+export class AppPaginationDto implements AppPagination {
   @ApiProperty({ type: Number, example: 0 })
   page: number
 
