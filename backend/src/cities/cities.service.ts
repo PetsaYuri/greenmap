@@ -8,7 +8,10 @@ import { ConfigService } from '@nestjs/config'
 import { InjectRepository } from '@nestjs/typeorm'
 import type { MultiPolygon } from 'geojson'
 import { Repository } from 'typeorm'
+import { AppPaginationMapper } from '../utils/pagination/app-pagination.mapper.js'
+import { AppPaginationQueryDto } from '../utils/pagination/dto/app-pagination-query.dto.js'
 import { GeodataFileReader } from '../utils/osm/geodata-file.reader.js'
+import { AppResponse } from '../utils/response/app-response.js'
 import { CitiesMapper } from './cities.mapper.js'
 import { CityEntity } from './city.entity.js'
 import { CityFeatureDto } from './dto/city-feature.dto.js'
@@ -32,15 +35,24 @@ export class CitiesService {
     private readonly configService: ConfigService,
     private readonly geodataFileReader: GeodataFileReader,
     private readonly citiesMapper: CitiesMapper,
+    private readonly appPaginationMapper: AppPaginationMapper,
   ) {}
 
-  async findAll(): Promise<CityDto[]> {
-    const cities = await this.cityRepository.find({
+  async findAll(
+    paginationQuery: AppPaginationQueryDto,
+  ): Promise<AppResponse<CityDto[]>> {
+    const { page, size } = paginationQuery
+    const [cities, total] = await this.cityRepository.findAndCount({
       select: { id: true, name: true },
-      order: { name: 'ASC' },
+      order: { name: 'ASC', id: 'ASC' },
+      skip: page * size,
+      take: size,
     })
 
-    return cities.map((city) => this.citiesMapper.toDto(city))
+    return new AppResponse(
+      cities.map((city) => this.citiesMapper.toDto(city)),
+      this.appPaginationMapper.toPagination(paginationQuery, total),
+    )
   }
 
   async findById(id: number): Promise<CityFeatureDto> {

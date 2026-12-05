@@ -5,17 +5,15 @@ import {
   Param,
   ParseIntPipe,
   Post,
+  Query,
   Res,
 } from '@nestjs/common'
 import { HttpAdapterHost } from '@nestjs/core'
-import {
-  ApiCreatedResponse,
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-} from '@nestjs/swagger'
+import { ApiNotFoundResponse, ApiOperation, ApiTags } from '@nestjs/swagger'
 import { CitiesService } from './cities.service.js'
+import { AppPaginationQueryDto } from '../utils/pagination/dto/app-pagination-query.dto.js'
+import { ApiAppResponse } from '../utils/response/api-app-response.decorator.js'
+import { AppResponse } from '../utils/response/app-response.js'
 import { CityFeatureDto } from './dto/city-feature.dto.js'
 import { CityDto } from './dto/city.dto.js'
 
@@ -29,14 +27,16 @@ export class CitiesController {
 
   @Get()
   @ApiOperation({ summary: 'Get all cities' })
-  @ApiOkResponse({ type: [CityDto] })
-  findAll(): Promise<CityDto[]> {
-    return this.citiesService.findAll()
+  @ApiAppResponse(CityDto, { isArray: true, paginated: true })
+  findAll(
+    @Query() paginationQuery: AppPaginationQueryDto,
+  ): Promise<AppResponse<CityDto[]>> {
+    return this.citiesService.findAll(paginationQuery)
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a city with its boundary' })
-  @ApiOkResponse({ type: CityFeatureDto })
+  @ApiAppResponse(CityFeatureDto)
   @ApiNotFoundResponse({ description: 'City not found' })
   findById(@Param('id', ParseIntPipe) id: number): Promise<CityFeatureDto> {
     return this.citiesService.findById(id)
@@ -44,8 +44,11 @@ export class CitiesController {
 
   @Post('import')
   @ApiOperation({ summary: 'Import the city boundary from the GeoJSON file' })
-  @ApiCreatedResponse({ type: CityDto, description: 'The city was created' })
-  @ApiOkResponse({ type: CityDto, description: 'The city was updated' })
+  @ApiAppResponse(CityDto, {
+    status: HttpStatus.CREATED,
+    description: 'The city was created',
+  })
+  @ApiAppResponse(CityDto, { description: 'The city was updated' })
   async importCity(
     @Res({ passthrough: true }) response: unknown,
   ): Promise<CityDto> {

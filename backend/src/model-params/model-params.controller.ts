@@ -1,8 +1,7 @@
-import { Body, Controller, Get, Param, Patch } from '@nestjs/common'
+import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common'
 import {
   ApiBadRequestResponse,
   ApiNotFoundResponse,
-  ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
@@ -11,6 +10,9 @@ import { ReadModelParamDto } from './dto/read-model-param.dto.js'
 import { UpdateModelParamDto } from './dto/update-model-param.dto.js'
 import { ModelParam } from './model-param.entity.js'
 import { ModelParamsService } from './model-params.service.js'
+import { AppPaginationQueryDto } from '../utils/pagination/dto/app-pagination-query.dto.js'
+import { ApiAppResponse } from '../utils/response/api-app-response.decorator.js'
+import { AppResponse } from '../utils/response/app-response.js'
 
 @ApiTags('Model parameters')
 @Controller('api/v1/model-params')
@@ -19,15 +21,17 @@ export class ModelParamsController {
 
   @Get()
   @ApiOperation({ summary: 'Get all model parameters' })
-  @ApiOkResponse({ type: [ReadModelParamDto] })
-  findAll(): Promise<ReadModelParamDto[]> {
-    return this.modelParamsService.findAll()
+  @ApiAppResponse(ReadModelParamDto, { isArray: true, paginated: true })
+  findAll(
+    @Query() paginationQuery: AppPaginationQueryDto,
+  ): Promise<AppResponse<ReadModelParamDto[]>> {
+    return this.modelParamsService.findAll(paginationQuery)
   }
 
   @Get(':key')
   @ApiOperation({ summary: 'Get a model parameter by key' })
   @ApiParam({ name: 'key', example: 'crown_share.park' })
-  @ApiOkResponse({ type: ReadModelParamDto })
+  @ApiAppResponse(ReadModelParamDto)
   @ApiNotFoundResponse({ description: 'Model parameter not found' })
   findByKey(@Param('key') key: string): Promise<ReadModelParamDto> {
     return this.modelParamsService.findByKey(key)
@@ -36,7 +40,7 @@ export class ModelParamsController {
   @Patch(':key')
   @ApiOperation({ summary: 'Update a model parameter' })
   @ApiParam({ name: 'key', example: 'crown_share.park' })
-  @ApiOkResponse({ type: ModelParam })
+  @ApiAppResponse(ModelParam)
   @ApiBadRequestResponse({ description: 'Invalid values or range' })
   @ApiNotFoundResponse({ description: 'Model parameter not found' })
   update(

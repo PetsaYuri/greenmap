@@ -4,6 +4,7 @@ import { NodeAdapter } from '@nestjs/platform-node'
 import { ConfigService } from '@nestjs/config'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
 import { AppModule } from './app/app.module.js'
+import { AppPaginationInterceptor } from './utils/pagination/app-pagination.interceptor.js'
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, new NodeAdapter())
@@ -16,7 +17,10 @@ async function bootstrap() {
       transform: true,
     }),
   )
-  app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)))
+  app.useGlobalInterceptors(
+    new ClassSerializerInterceptor(app.get(Reflector)),
+    app.get(AppPaginationInterceptor),
+  )
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('GreenMap API')
