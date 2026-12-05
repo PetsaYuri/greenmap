@@ -10,8 +10,9 @@ import {
   IsPositive,
 } from 'class-validator'
 import { toNumberArray } from '../../utils/functions/to-number-array.js'
+import { AppPaginationQueryDto } from '../../utils/pagination/dto/app-pagination-query.dto.js'
 
-export class GreenAreasQueryDto {
+export class GreenAreasQueryDto extends AppPaginationQueryDto {
   @Expose({ name: 'city_id', toClassOnly: true })
   @ApiPropertyOptional({
     name: 'city_id',

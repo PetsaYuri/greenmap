@@ -12,12 +12,12 @@ import { HttpAdapterHost } from '@nestjs/core'
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
-  ApiCreatedResponse,
   ApiNotFoundResponse,
-  ApiOkResponse,
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger'
+import { ApiAppResponse } from '../utils/response/api-app-response.decorator.js'
+import { AppResponse } from '../utils/response/app-response.js'
 import { GreenAreaCollectionDto } from './dto/green-area-collection.dto.js'
 import { GreenAreaFeatureDto } from './dto/green-area-feature.dto.js'
 import { GreenAreaImportDto } from './dto/green-area-import.dto.js'
@@ -34,17 +34,17 @@ export class GreenAreasController {
 
   @Get()
   @ApiOperation({ summary: 'Get green areas, filtered by city and map area' })
-  @ApiOkResponse({ type: GreenAreaCollectionDto })
-  @ApiBadRequestResponse({ description: 'Invalid cityId or bbox' })
+  @ApiAppResponse(GreenAreaCollectionDto, { paginated: true })
+  @ApiBadRequestResponse({ description: 'Invalid city_id, bbox, page or size' })
   findAll(
     @Query() greenAreasQuery: GreenAreasQueryDto,
-  ): Promise<GreenAreaCollectionDto> {
+  ): Promise<AppResponse<GreenAreaCollectionDto>> {
     return this.greenAreasService.findAll(greenAreasQuery)
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a green area by id' })
-  @ApiOkResponse({ type: GreenAreaFeatureDto })
+  @ApiAppResponse(GreenAreaFeatureDto)
   @ApiNotFoundResponse({ description: 'Green area not found' })
   findById(
     @Param('id', ParseIntPipe) id: number,
@@ -54,12 +54,11 @@ export class GreenAreasController {
 
   @Post('import')
   @ApiOperation({ summary: 'Import green areas from the GeoJSON file' })
-  @ApiCreatedResponse({
-    type: GreenAreaImportDto,
+  @ApiAppResponse(GreenAreaImportDto, {
+    status: HttpStatus.CREATED,
     description: 'New green areas were created',
   })
-  @ApiOkResponse({
-    type: GreenAreaImportDto,
+  @ApiAppResponse(GreenAreaImportDto, {
     description: 'Only existing green areas were updated',
   })
   @ApiConflictResponse({ description: 'The city has not been imported yet' })

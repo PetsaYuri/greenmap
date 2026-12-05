@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm'
 import { CitiesModule } from '../cities/cities.module.js'
 import { envValidationSchema } from '../utils/config/env.validation.js'
 import { DatabaseModule } from '../utils/database/database.module.js'
+import { AppPaginationModule } from '../utils/pagination/app-pagination.module.js'
 import { ModelParamsModule } from '../model-params/model-params.module.js'
 import { AppController } from './app.controller.js'
 import { AppService } from './app.service.js'
@@ -29,6 +30,7 @@ import { GreenAreasModule } from '../green-areas/green-areas.module.js'
       }),
     }),
     DatabaseModule,
+    AppPaginationModule,
     ModelParamsModule,
     CitiesModule,
     GreenAreasModule,

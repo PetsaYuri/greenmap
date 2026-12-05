@@ -4,6 +4,8 @@ import type { MultiPolygon } from 'geojson'
 import { Repository, SelectQueryBuilder } from 'typeorm'
 import { CitiesService } from '../cities/cities.service.js'
 import { GeodataFileReader } from '../utils/osm/geodata-file.reader.js'
+import { AppPaginationMapper } from '../utils/pagination/app-pagination.mapper.js'
+import { AppResponse } from '../utils/response/app-response.js'
 import type { GreenType } from '../shared/enums/green-type.js'
 import { GreenAreaCollectionDto } from './dto/green-area-collection.dto.js'
 import { GreenAreaFeatureDto } from './dto/green-area-feature.dto.js'
@@ -27,12 +29,13 @@ export class GreenAreasService {
     private readonly citiesService: CitiesService,
     private readonly geodataFileReader: GeodataFileReader,
     private readonly greenAreasMapper: GreenAreasMapper,
+    private readonly appPaginationMapper: AppPaginationMapper,
   ) {}
 
-  async findAll({
-    cityId,
-    bbox,
-  }: GreenAreasQueryDto): Promise<GreenAreaCollectionDto> {
+  async findAll(
+    greenAreasQuery: GreenAreasQueryDto,
+  ): Promise<AppResponse<GreenAreaCollectionDto>> {
+    const { cityId, bbox, page, size } = greenAreasQuery
     const greenAreaQuery = this.createReadQuery()
 
     if (cityId) {
@@ -47,9 +50,15 @@ export class GreenAreasService {
       )
     }
 
-    const features = await this.loadFeatures(greenAreaQuery)
+    const total = await greenAreaQuery.getCount()
+    const features = await this.loadFeatures(
+      greenAreaQuery.skip(page * size).take(size),
+    )
 
-    return this.greenAreasMapper.toFeatureCollection(features)
+    return new AppResponse(
+      this.greenAreasMapper.toFeatureCollection(features),
+      this.appPaginationMapper.toPagination(greenAreasQuery, total),
+    )
   }
 
   async findById(id: number): Promise<GreenAreaFeatureDto> {

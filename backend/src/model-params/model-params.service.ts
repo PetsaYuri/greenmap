@@ -9,6 +9,9 @@ import { ReadModelParamDto } from './dto/read-model-param.dto.js'
 import { UpdateModelParamDto } from './dto/update-model-param.dto.js'
 import { ModelParam } from './model-param.entity.js'
 import { ModelParamsMapper } from './model-params.mapper.js'
+import { AppPaginationQueryDto } from '../utils/pagination/dto/app-pagination-query.dto.js'
+import { AppPaginationMapper } from '../utils/pagination/app-pagination.mapper.js'
+import { AppResponse } from '../utils/response/app-response.js'
 
 @Injectable()
 export class ModelParamsService {
@@ -16,15 +19,24 @@ export class ModelParamsService {
     @InjectRepository(ModelParam)
     private readonly modelParamRepository: Repository<ModelParam>,
     private readonly modelParamsMapper: ModelParamsMapper,
+    private readonly appPaginationMapper: AppPaginationMapper,
   ) {}
 
-  async findAll(): Promise<ReadModelParamDto[]> {
-    const modelParams = await this.modelParamRepository.find({
+  async findAll(
+    paginationQuery: AppPaginationQueryDto,
+  ): Promise<AppResponse<ReadModelParamDto[]>> {
+    const { page, size } = paginationQuery
+    const [modelParams, total] = await this.modelParamRepository.findAndCount({
       order: { key: 'ASC' },
+      skip: page * size,
+      take: size,
     })
 
-    return modelParams.map((modelParam) =>
-      this.modelParamsMapper.toReadDto(modelParam),
+    return new AppResponse(
+      modelParams.map((modelParam) =>
+        this.modelParamsMapper.toReadDto(modelParam),
+      ),
+      this.appPaginationMapper.toPagination(paginationQuery, total),
     )
   }
 

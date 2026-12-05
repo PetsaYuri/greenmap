@@ -6,6 +6,7 @@ import { UpdateModelParamDto } from '../../src/model-params/dto/update-model-par
 import { ModelParam } from '../../src/model-params/model-param.entity.js'
 import { ModelParamsMapper } from '../../src/model-params/model-params.mapper.js'
 import { ModelParamsService } from '../../src/model-params/model-params.service.js'
+import { AppPaginationMapper } from '../../src/utils/pagination/app-pagination.mapper.js'
 
 const key = 'crown_share.park'
 
@@ -18,7 +19,7 @@ const createParam = (): ModelParam => ({
 })
 
 const repository = {
-  find: jest.fn<(options: object) => Promise<ModelParam[]>>(),
+  findAndCount: jest.fn<(options: object) => Promise<[ModelParam[], number]>>(),
   findOneBy: jest.fn<(where: { key: string }) => Promise<ModelParam | null>>(),
   merge:
     jest.fn<(param: ModelParam, changes: UpdateModelParamDto) => ModelParam>(),
@@ -43,6 +44,7 @@ describe('ModelParamsService', () => {
       providers: [
         ModelParamsService,
         ModelParamsMapper,
+        AppPaginationMapper,
         { provide: getRepositoryToken(ModelParam), useValue: repository },
       ],
     }).compile()
@@ -50,13 +52,20 @@ describe('ModelParamsService', () => {
   })
 
   describe('findAll', () => {
-    it('returns the parameters sorted by key and without ranges', async () => {
-      repository.find.mockResolvedValue([createParam()])
+    it('returns one page sorted by key, without ranges', async () => {
+      repository.findAndCount.mockResolvedValue([[createParam()], 14])
 
-      await expect(service.findAll()).resolves.toStrictEqual([
+      const { data, pagination } = await service.findAll({ page: 1, size: 5 })
+
+      expect(data).toStrictEqual([
         { key, value: 0.5, description: 'Park crown share' },
       ])
-      expect(repository.find).toHaveBeenCalledWith({ order: { key: 'ASC' } })
+      expect(pagination).toMatchObject({ page: 1, size: 5, total: 14 })
+      expect(repository.findAndCount).toHaveBeenCalledWith({
+        order: { key: 'ASC' },
+        skip: 5,
+        take: 5,
+      })
     })
   })
 
