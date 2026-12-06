@@ -1,6 +1,7 @@
 export enum TranslationNamespace {
   APP = 'app',
   ERRORS = 'errors',
+  GREEN_AREA = 'green_area',
   LANGUAGE = 'language',
   MAP = 'map',
 }

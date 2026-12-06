@@ -8,7 +8,10 @@ import { MapContainer } from 'react-leaflet'
 import { getCities } from '@/features/city/api/get-cities'
 import { getCity } from '@/features/city/api/get-city'
 import { CityBoundaryLayer } from '@/features/city/components/city-boundary-layer'
+import { getGreenAreas } from '@/features/green-area/api/get-green-areas'
+import { GreenAreaLayer } from '@/features/green-area/components/green-area-layer'
 import type { City } from '@/shared/interfaces/city.interface'
+import type { GreenAreaProperties } from '@/shared/interfaces/green-area-properties.interface'
 import { MapMessageKey } from '@/utils/i18n/enums/map-message-key.enum'
 import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.enum'
 import { MAP_CENTER, MAP_ZOOM } from '../config/map.config'
@@ -16,6 +19,9 @@ import { MAP_CENTER, MAP_ZOOM } from '../config/map.config'
 export function MapView() {
   const translate = useTranslations(TranslationNamespace.MAP)
   const [city, setCity] = useState<Feature<MultiPolygon, City> | null>(null)
+  const [greenAreas, setGreenAreas] = useState<
+    Feature<MultiPolygon, GreenAreaProperties>[]
+  >([])
   const [isCityMissing, setIsCityMissing] = useState(false)
   const [loadError, setLoadError] = useState<unknown>(null)
 
@@ -36,8 +42,16 @@ export function MapView() {
 
         const loadedCity = await getCity(firstCity.id)
 
+        if (isCancelled) {
+          return
+        }
+
+        setCity(loadedCity)
+
+        const loadedGreenAreas = await getGreenAreas(firstCity.id)
+
         if (!isCancelled) {
-          setCity(loadedCity)
+          setGreenAreas(loadedGreenAreas)
         }
       } catch (error) {
         if (!isCancelled) {
@@ -65,6 +79,7 @@ export function MapView() {
         className="h-full w-full bg-zinc-100"
       >
         {city && <CityBoundaryLayer city={city} />}
+        <GreenAreaLayer greenAreas={greenAreas} />
       </MapContainer>
 
       {isCityMissing && (

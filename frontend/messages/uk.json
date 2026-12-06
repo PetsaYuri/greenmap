@@ -12,6 +12,15 @@
     "loading": "Завантаження карти…",
     "city_missing": "Дані міста ще не завантажені."
   },
+  "green_area": {
+    "type_label": "Тип",
+    "area_label": "Площа",
+    "area_value": "{value, number} м²",
+    "type_park": "Парк",
+    "type_square": "Сквер",
+    "type_forest": "Ліс",
+    "type_lawn": "Газон"
+  },
   "language": {
     "label": "Мова"
   }

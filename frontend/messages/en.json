@@ -12,6 +12,15 @@
     "loading": "Loading the map…",
     "city_missing": "The city data has not been loaded yet."
   },
+  "green_area": {
+    "type_label": "Type",
+    "area_label": "Area",
+    "area_value": "{value, number} m²",
+    "type_park": "Park",
+    "type_square": "Square",
+    "type_forest": "Forest",
+    "type_lawn": "Lawn"
+  },
   "language": {
     "label": "Language"
   }
