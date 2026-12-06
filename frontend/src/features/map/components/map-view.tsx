@@ -2,15 +2,19 @@
 
 import 'leaflet/dist/leaflet.css'
 import type { Feature, MultiPolygon } from 'geojson'
+import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import { MapContainer } from 'react-leaflet'
 import { getCities } from '@/features/city/api/get-cities'
 import { getCity } from '@/features/city/api/get-city'
 import { CityBoundaryLayer } from '@/features/city/components/city-boundary-layer'
 import type { City } from '@/shared/interfaces/city.interface'
+import { MapMessageKey } from '@/utils/i18n/enums/map-message-key.enum'
+import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.enum'
 import { MAP_CENTER, MAP_ZOOM } from '../config/map.config'
 
 export function MapView() {
+  const translate = useTranslations(TranslationNamespace.MAP)
   const [city, setCity] = useState<Feature<MultiPolygon, City> | null>(null)
   const [isCityMissing, setIsCityMissing] = useState(false)
   const [loadError, setLoadError] = useState<unknown>(null)
@@ -65,7 +69,7 @@ export function MapView() {
 
       {isCityMissing && (
         <p className="absolute left-1/2 top-4 z-[1000] -translate-x-1/2 rounded bg-white px-4 py-2 shadow">
-          Дані міста ще не завантажені.
+          {translate(MapMessageKey.CITY_MISSING)}
         </p>
       )}
     </div>

@@ -1,8 +1,14 @@
+import { LanguageSwitcher } from '@/features/language/components/language-switcher'
 import { MapLoader } from '@/features/map/components/map-loader'
 
 export default function Home() {
+  const locales = process.env.SUPPORTED_LOCALES!.split(',')
+
   return (
-    <main className="h-screen w-screen">
+    <main className="relative h-screen w-screen">
+      <div className="absolute right-4 top-4 z-[1000]">
+        <LanguageSwitcher locales={locales} />
+      </div>
       <MapLoader />
     </main>
   )

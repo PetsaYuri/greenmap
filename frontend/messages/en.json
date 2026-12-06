@@ -1,0 +1,18 @@
+{
+  "app": {
+    "title": "GreenMap",
+    "description": "Monitoring the impact of green spaces on the ecological state of a city"
+  },
+  "errors": {
+    "connection": "Cannot establish a connection with the service. Please contact the administration and try again later.",
+    "general": "An error occurred while loading the data. Please try again later.",
+    "retry": "Try again"
+  },
+  "map": {
+    "loading": "Loading the map…",
+    "city_missing": "The city data has not been loaded yet."
+  },
+  "language": {
+    "label": "Language"
+  }
+}
