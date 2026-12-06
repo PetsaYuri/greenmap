@@ -3,6 +3,14 @@ import Joi from 'joi'
 export const envValidationSchema = Joi.object({
   PORT: Joi.number().port().required(),
   BACKEND_URL: Joi.string().uri().required(),
+  LOCALE_COOKIE_MAX_AGE_SECONDS: Joi.number().integer().positive().required(),
+  SUPPORTED_LOCALES: Joi.string()
+    .pattern(/^[a-z]{2}(,[a-z]{2})*$/)
+    .required(),
+  DEFAULT_LOCALE: Joi.string()
+    .pattern(/^[a-z]{2}$/)
+    .valid(Joi.in('SUPPORTED_LOCALES', { adjust: (value) => value.split(',') }))
+    .required(),
   NEXT_PUBLIC_API_BASE_PATH: Joi.string()
     .pattern(/^\/\S+$/)
     .required(),

@@ -1,9 +1,15 @@
 import type { NextConfig } from 'next'
+import createNextIntlPlugin from 'next-intl/plugin'
 import { envValidationSchema } from './src/utils/config/env.validation'
+
+const withNextIntl = createNextIntlPlugin('./src/utils/i18n/request.ts')
 
 const { error, value: env } = envValidationSchema.validate({
   PORT: process.env.PORT,
   BACKEND_URL: process.env.BACKEND_URL,
+  LOCALE_COOKIE_MAX_AGE_SECONDS: process.env.LOCALE_COOKIE_MAX_AGE_SECONDS,
+  SUPPORTED_LOCALES: process.env.SUPPORTED_LOCALES,
+  DEFAULT_LOCALE: process.env.DEFAULT_LOCALE,
   NEXT_PUBLIC_API_BASE_PATH: process.env.NEXT_PUBLIC_API_BASE_PATH,
   NEXT_PUBLIC_API_CITIES_PATH: process.env.NEXT_PUBLIC_API_CITIES_PATH,
   NEXT_PUBLIC_MAP_ATTRIBUTION: process.env.NEXT_PUBLIC_MAP_ATTRIBUTION,
@@ -35,4 +41,4 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default nextConfig
+export default withNextIntl(nextConfig)
