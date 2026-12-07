@@ -1,14 +1,19 @@
-import { Injectable, Logger } from '@nestjs/common'
+import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { InjectRepository } from '@nestjs/typeorm'
 import type { MultiPolygon } from 'geojson'
-import { Repository } from 'typeorm'
+import { Repository, SelectQueryBuilder } from 'typeorm'
 import { CitiesService } from '../cities/cities.service.js'
 import { splitIntoBatches } from '../utils/functions/split-into-batches.js'
 import { GeodataFileReader } from '../utils/osm/geodata-file.reader.js'
+import { AppPaginationMapper } from '../utils/pagination/app-pagination.mapper.js'
+import { AppResponse } from '../utils/response/app-response.js'
 import { ContextObjectEntity } from './context-object.entity.js'
 import { ContextObjectsMapper } from './context-objects.mapper.js'
+import { ContextObjectCollectionDto } from './dto/context-object-collection.dto.js'
+import { ContextObjectFeatureDto } from './dto/context-object-feature.dto.js'
 import { ContextObjectImportDto } from './dto/context-object-import.dto.js'
+import { ContextObjectsQueryDto } from './dto/context-objects-query.dto.js'
 import type { ContextCandidate } from './interfaces/context-candidate.interface.js'
 import { SELECT_CONTEXT_OBJECTS_IN_CITY_QUERY } from './queries/select-context-objects-in-city.query.js'
 
@@ -22,8 +27,70 @@ export class ContextObjectsService {
     private readonly citiesService: CitiesService,
     private readonly geodataFileReader: GeodataFileReader,
     private readonly contextObjectsMapper: ContextObjectsMapper,
+    private readonly appPaginationMapper: AppPaginationMapper,
     private readonly configService: ConfigService,
   ) {}
+
+  async findAll(
+    contextObjectsQuery: ContextObjectsQueryDto,
+  ): Promise<AppResponse<ContextObjectCollectionDto>> {
+    const { cityId, category, page, size } = contextObjectsQuery
+    const contextObjectQuery = this.createReadQuery()
+
+    if (cityId) {
+      contextObjectQuery.andWhere('contextObject.cityId = :cityId', { cityId })
+    }
+
+    if (category) {
+      contextObjectQuery.andWhere('contextObject.category = :category', {
+        category,
+      })
+    }
+
+    const total = await contextObjectQuery.getCount()
+    const features = await this.loadFeatures(
+      contextObjectQuery.skip(page * size).take(size),
+    )
+
+    return new AppResponse(
+      this.contextObjectsMapper.toFeatureCollection(features),
+      this.appPaginationMapper.toPagination(contextObjectsQuery, total),
+    )
+  }
+
+  async findById(id: number): Promise<ContextObjectFeatureDto> {
+    const [feature] = await this.loadFeatures(
+      this.createReadQuery().where('contextObject.id = :id', { id }),
+    )
+
+    if (!feature) {
+      throw new NotFoundException(`Context object ${id} not found`)
+    }
+
+    return feature
+  }
+
+  private createReadQuery(): SelectQueryBuilder<ContextObjectEntity> {
+    return this.contextObjectRepository
+      .createQueryBuilder('contextObject')
+      .addSelect('ST_Area("contextObject".area_boundary_m)', 'areaSquareMeters')
+      .orderBy('contextObject.id')
+  }
+
+  private async loadFeatures(
+    contextObjectQuery: SelectQueryBuilder<ContextObjectEntity>,
+  ): Promise<ContextObjectFeatureDto[]> {
+    const { entities, raw } = await contextObjectQuery.getRawAndEntities<{
+      areaSquareMeters: number
+    }>()
+
+    return entities.map((contextObject, index) =>
+      this.contextObjectsMapper.toFeature(
+        contextObject,
+        raw[index].areaSquareMeters,
+      ),
+    )
+  }
 
   async importContextObjects(): Promise<ContextObjectImportDto> {
     const cityId = await this.citiesService.getImportedCityId()
