@@ -53,6 +53,7 @@ export class BaselinesService {
     const baselineVersionRepository = entityManager.getRepository(
       BaselineVersionEntity,
     )
+
     const baselineVersion = await baselineVersionRepository.save(
       baselineVersionRepository.create({
         cityId,
@@ -67,6 +68,7 @@ export class BaselinesService {
       JSON.stringify(this.baselinesMapper.toCrownShares(paramsSnapshot)),
       paramsSnapshot[MODEL_PARAM_KEYS.AGE_COEFFICIENT_YOUNG],
     ])
+
     const buildingCount = await this.insertRows(
       entityManager,
       INSERT_BUILDING_ACCESS_QUERY,
@@ -77,6 +79,7 @@ export class BaselinesService {
         paramsSnapshot[MODEL_PARAM_KEYS.ACCESS_RADIUS],
       ],
     )
+
     const indicatorCount = await this.insertRows(
       entityManager,
       INSERT_CELL_INDICATORS_QUERY,
@@ -93,6 +96,7 @@ export class BaselinesService {
       { cityId, isCurrent: true },
       { isCurrent: false },
     )
+
     await baselineVersionRepository.update(baselineVersion.id, {
       isCurrent: true,
     })
