@@ -8,7 +8,9 @@ import { MapContainer } from 'react-leaflet'
 import { getBuildings } from '@/features/building/api/get-buildings'
 import { BuildingLayer } from '@/features/building/components/building-layer'
 import { getCells } from '@/features/cell/api/get-cells'
+import { CellClickHandler } from '@/features/cell/components/cell-click-handler'
 import { CellLayer } from '@/features/cell/components/cell-layer'
+import { CellPanel } from '@/features/cell/components/cell-panel'
 import { IndicatorLegend } from '@/features/cell/components/indicator-legend'
 import { IndicatorSwitcher } from '@/features/cell/components/indicator-switcher'
 import { CellIndicator } from '@/features/cell/enums/cell-indicator.enum'
@@ -42,6 +44,7 @@ export function MapView() {
     [],
   )
   const [indicator, setIndicator] = useState(CellIndicator.GREENING_SHARE)
+  const [selectedCellId, setSelectedCellId] = useState<number | null>(null)
   const [isCityMissing, setIsCityMissing] = useState(false)
   const [loadError, setLoadError] = useState<unknown>(null)
 
@@ -109,6 +112,11 @@ export function MapView() {
     [cells, indicator],
   )
 
+  const selectedCell = useMemo(
+    () => cells.find((cell) => cell.properties.id === selectedCellId) ?? null,
+    [cells, selectedCellId],
+  )
+
   if (loadError) {
     throw loadError
   }
@@ -128,8 +136,19 @@ export function MapView() {
           cells={cells}
           indicator={indicator}
           maxValue={indicatorMaxValue}
+          selectedCellId={selectedCellId}
         />
+        <CellClickHandler cells={cells} onCellSelect={setSelectedCellId} />
       </MapContainer>
+
+      {selectedCell && (
+        <div className="absolute right-4 top-16 z-[1000]">
+          <CellPanel
+            cell={selectedCell}
+            onClose={() => setSelectedCellId(null)}
+          />
+        </div>
+      )}
 
       {cells.length > 0 && (
         <div className="absolute bottom-6 left-4 z-[1000] flex w-56 flex-col gap-3 rounded bg-white p-3 shadow">

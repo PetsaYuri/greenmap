@@ -38,6 +38,11 @@
   fill: var(--cell-no-data);
 }
 
+.cell-selected {
+  stroke: #111827;
+  stroke-width: 3;
+}
+
 .cell-swatch {
   opacity: var(--cell-fill-opacity);
 }

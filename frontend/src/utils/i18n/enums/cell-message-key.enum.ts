@@ -11,4 +11,13 @@ export enum CellMessageKey {
   UNIT_CELSIUS = 'unit_celsius',
   UNIT_TONNES_PER_YEAR = 'unit_tonnes_per_year',
   NO_DATA = 'no_data',
+  INSPIRE_CODE = 'inspire_code',
+  CELL_AREA = 'cell_area',
+  GREEN_AREA = 'green_area',
+  CROWN_AREA = 'crown_area',
+  BUILDINGS_WITH_ACCESS = 'buildings_with_access',
+  BUILDINGS_WITH_ACCESS_VALUE = 'buildings_with_access_value',
+  VALUE_WITH_UNIT = 'value_with_unit',
+  UNIT_SQUARE_METERS = 'unit_square_meters',
+  CLOSE = 'close',
 }
