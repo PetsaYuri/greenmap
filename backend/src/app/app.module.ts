@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config'
 import { TypeOrmModule } from '@nestjs/typeorm'
 import { BuildingsModule } from '../buildings/buildings.module.js'
 import { CitiesModule } from '../cities/cities.module.js'
+import { ContextObjectsModule } from '../context-objects/context-objects.module.js'
 import { envValidationSchema } from '../utils/config/env.validation.js'
 import { DatabaseModule } from '../utils/database/database.module.js'
 import { AppPaginationModule } from '../utils/pagination/app-pagination.module.js'
@@ -36,6 +37,7 @@ import { GreenAreasModule } from '../green-areas/green-areas.module.js'
     CitiesModule,
     GreenAreasModule,
     BuildingsModule,
+    ContextObjectsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

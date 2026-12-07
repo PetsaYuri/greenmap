@@ -60,10 +60,15 @@ function prepareGeodata(cityName) {
     'apt-get install -y -qq osmium-tool > /dev/null',
     `osmium extract --overwrite --bbox ${city.bbox} ${sourceFileName} -o ${cityName}.osm.pbf`,
     `osmium export --overwrite --attributes=type,id --geometry-types=polygon ${cityName}.osm.pbf -o ${cityName}.geojson`,
+    `osmium tags-filter --overwrite ${cityName}.osm.pbf w/highway w/railway w/waterway -o ${cityName}-lines.osm.pbf`,
+    `osmium export --overwrite --attributes=type,id --geometry-types=linestring ${cityName}-lines.osm.pbf -o ${cityName}-lines.geojson`,
+    `rm ${cityName}-lines.osm.pbf`,
   ])
 
   console.log(`Created ${join(dataFolder, `${cityName}.geojson`)}`)
+  console.log(`Created ${join(dataFolder, `${cityName}-lines.geojson`)}`)
   console.log(`GEODATA_FILE=../data/${cityName}.geojson`)
+  console.log(`GEODATA_LINES_FILE=../data/${cityName}-lines.geojson`)
   console.log(`CITY_OSM_RELATION_ID=${city.osmRelationId}`)
 }
 
