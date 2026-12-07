@@ -5,6 +5,8 @@ import type { Feature, MultiPolygon } from 'geojson'
 import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import { MapContainer } from 'react-leaflet'
+import { getBuildings } from '@/features/building/api/get-buildings'
+import { BuildingLayer } from '@/features/building/components/building-layer'
 import { getCities } from '@/features/city/api/get-cities'
 import { getCity } from '@/features/city/api/get-city'
 import { CityBoundaryLayer } from '@/features/city/components/city-boundary-layer'
@@ -22,6 +24,7 @@ export function MapView() {
   const [greenAreas, setGreenAreas] = useState<
     Feature<MultiPolygon, GreenAreaProperties>[]
   >([])
+  const [buildings, setBuildings] = useState<Feature<MultiPolygon>[]>([])
   const [isCityMissing, setIsCityMissing] = useState(false)
   const [loadError, setLoadError] = useState<unknown>(null)
 
@@ -48,11 +51,18 @@ export function MapView() {
 
         setCity(loadedCity)
 
-        const loadedGreenAreas = await getGreenAreas(firstCity.id)
-
-        if (!isCancelled) {
-          setGreenAreas(loadedGreenAreas)
-        }
+        await Promise.all([
+          getGreenAreas(firstCity.id).then((loadedGreenAreas) => {
+            if (!isCancelled) {
+              setGreenAreas(loadedGreenAreas)
+            }
+          }),
+          getBuildings(firstCity.id).then((loadedBuildings) => {
+            if (!isCancelled) {
+              setBuildings(loadedBuildings)
+            }
+          }),
+        ])
       } catch (error) {
         if (!isCancelled) {
           setLoadError(error)
@@ -79,6 +89,7 @@ export function MapView() {
         className="h-full w-full bg-zinc-100"
       >
         {city && <CityBoundaryLayer city={city} />}
+        <BuildingLayer buildings={buildings} />
         <GreenAreaLayer greenAreas={greenAreas} />
       </MapContainer>
 
