@@ -36,6 +36,15 @@
     "unit_percent": "%",
     "unit_celsius": "°C",
     "unit_tonnes_per_year": "t/year",
-    "no_data": "No data"
+    "no_data": "No data",
+    "inspire_code": "INSPIRE cell",
+    "cell_area": "Cell area within the city",
+    "green_area": "Green area",
+    "crown_area": "Crown area",
+    "buildings_with_access": "Buildings with access to green areas",
+    "buildings_with_access_value": "{withAccess, number} of {total, number}",
+    "value_with_unit": "{value} {unit}",
+    "unit_square_meters": "m²",
+    "close": "Close"
   }
 }

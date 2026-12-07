@@ -6,4 +6,5 @@ export interface CellLayerProps {
   cells: Feature<MultiPolygon, CellProperties>[]
   indicator: CellIndicator
   maxValue: number
+  selectedCellId: number | null
 }

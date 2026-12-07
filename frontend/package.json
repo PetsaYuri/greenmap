@@ -12,6 +12,7 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" next.config.ts eslint.config.mjs"
   },
   "dependencies": {
+    "@turf/boolean-point-in-polygon": "^7.5.1",
     "joi": "^18.3.2",
     "leaflet": "^1.9.4",
     "next": "16.4.6",

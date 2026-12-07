@@ -36,6 +36,15 @@
     "unit_percent": "%",
     "unit_celsius": "°C",
     "unit_tonnes_per_year": "т/рік",
-    "no_data": "Немає даних"
+    "no_data": "Немає даних",
+    "inspire_code": "Комірка INSPIRE",
+    "cell_area": "Площа комірки в межах міста",
+    "green_area": "Площа насаджень",
+    "crown_area": "Площа крони",
+    "buildings_with_access": "Будівлі з доступом до зелених зон",
+    "buildings_with_access_value": "{withAccess, number} з {total, number}",
+    "value_with_unit": "{value} {unit}",
+    "unit_square_meters": "м²",
+    "close": "Закрити"
   }
 }
