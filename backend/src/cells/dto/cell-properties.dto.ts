@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger'
-import { Expose } from 'class-transformer'
+import { Expose, Type } from 'class-transformer'
+import { CellIndicatorsDto } from './cell-indicators.dto.js'
 
 export class CellPropertiesDto {
   @ApiProperty({ type: Number, example: 1 })
@@ -22,4 +23,13 @@ export class CellPropertiesDto {
     example: 1000000,
   })
   areaSquareMeters: number
+
+  @Type(() => CellIndicatorsDto)
+  @ApiProperty({
+    type: CellIndicatorsDto,
+    nullable: true,
+    description:
+      'Indicators of the current baseline version, null before the first baseline',
+  })
+  indicators: CellIndicatorsDto | null
 }

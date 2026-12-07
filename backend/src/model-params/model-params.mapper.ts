@@ -7,4 +7,8 @@ export class ModelParamsMapper {
   toReadDto({ key, value, description }: ModelParam): ReadModelParamDto {
     return { key, value, description }
   }
+
+  toValues(modelParams: ModelParam[]): Record<string, number> {
+    return Object.fromEntries(modelParams.map(({ key, value }) => [key, value]))
+  }
 }

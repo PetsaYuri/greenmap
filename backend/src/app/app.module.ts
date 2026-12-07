@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
 import { ConfigModule, ConfigService } from '@nestjs/config'
 import { TypeOrmModule } from '@nestjs/typeorm'
+import { BaselinesModule } from '../baselines/baselines.module.js'
 import { BuildingsModule } from '../buildings/buildings.module.js'
 import { CellsModule } from '../cells/cells.module.js'
 import { CitiesModule } from '../cities/cities.module.js'
@@ -40,6 +41,7 @@ import { GreenAreasModule } from '../green-areas/green-areas.module.js'
     BuildingsModule,
     ContextObjectsModule,
     CellsModule,
+    BaselinesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
