@@ -10,9 +10,12 @@ import { BuildingLayer } from '@/features/building/components/building-layer'
 import { getCities } from '@/features/city/api/get-cities'
 import { getCity } from '@/features/city/api/get-city'
 import { CityBoundaryLayer } from '@/features/city/components/city-boundary-layer'
+import { getContextObjects } from '@/features/context-object/api/get-context-objects'
+import { ContextObjectLayer } from '@/features/context-object/components/context-object-layer'
 import { getGreenAreas } from '@/features/green-area/api/get-green-areas'
 import { GreenAreaLayer } from '@/features/green-area/components/green-area-layer'
 import type { City } from '@/shared/interfaces/city.interface'
+import type { ContextObjectProperties } from '@/shared/interfaces/context-object-properties.interface'
 import type { GreenAreaProperties } from '@/shared/interfaces/green-area-properties.interface'
 import { MapMessageKey } from '@/utils/i18n/enums/map-message-key.enum'
 import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.enum'
@@ -25,6 +28,9 @@ export function MapView() {
     Feature<MultiPolygon, GreenAreaProperties>[]
   >([])
   const [buildings, setBuildings] = useState<Feature<MultiPolygon>[]>([])
+  const [contextObjects, setContextObjects] = useState<
+    Feature<MultiPolygon, ContextObjectProperties>[]
+  >([])
   const [isCityMissing, setIsCityMissing] = useState(false)
   const [loadError, setLoadError] = useState<unknown>(null)
 
@@ -62,6 +68,11 @@ export function MapView() {
               setBuildings(loadedBuildings)
             }
           }),
+          getContextObjects(firstCity.id).then((loadedContextObjects) => {
+            if (!isCancelled) {
+              setContextObjects(loadedContextObjects)
+            }
+          }),
         ])
       } catch (error) {
         if (!isCancelled) {
@@ -89,6 +100,7 @@ export function MapView() {
         className="h-full w-full bg-zinc-100"
       >
         {city && <CityBoundaryLayer city={city} />}
+        <ContextObjectLayer contextObjects={contextObjects} />
         <BuildingLayer buildings={buildings} />
         <GreenAreaLayer greenAreas={greenAreas} />
       </MapContainer>

@@ -31,11 +31,27 @@ export const envValidationSchema = Joi.object({
     .integer()
     .positive()
     .required(),
+  NEXT_PUBLIC_API_CONTEXT_OBJECTS_PATH: Joi.string()
+    .pattern(/^\/\S+$/)
+    .required(),
+  NEXT_PUBLIC_API_CONTEXT_OBJECTS_PAGE_SIZE: Joi.number()
+    .integer()
+    .positive()
+    .required(),
   NEXT_PUBLIC_MAP_ATTRIBUTION: Joi.string().required(),
   NEXT_PUBLIC_MAP_CENTER: Joi.string()
     .pattern(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/)
     .required(),
   NEXT_PUBLIC_MAP_ZOOM: Joi.number().integer().min(1).max(19).required(),
+  NEXT_PUBLIC_MAP_BUILDINGS_PANE_Z_INDEX: Joi.number()
+    .integer()
+    .positive()
+    .required(),
+  NEXT_PUBLIC_MAP_CONTEXT_OBJECTS_PANE_Z_INDEX: Joi.number()
+    .integer()
+    .positive()
+    .less(Joi.ref('NEXT_PUBLIC_MAP_BUILDINGS_PANE_Z_INDEX'))
+    .required(),
   NEXT_PUBLIC_API_REQUEST_TIMEOUT_MS: Joi.number()
     .integer()
     .positive()
