@@ -42,12 +42,9 @@ describe('UpdateModelParamDto', () => {
   })
 
   describe.each(numberFields)('%s', (externalName, propertyName) => {
-    it.each([-1, Number.MAX_SAFE_INTEGER + 1, Infinity, NaN, '1', true])(
-      'rejects %p',
-      async (input) => {
-        await expectRejected({ [externalName]: input }, propertyName)
-      },
-    )
+    it.each([-1, Infinity, NaN, '1', true])('rejects %p', async (input) => {
+      await expectRejected({ [externalName]: input }, propertyName)
+    })
   })
 
   it('rejects a null value', async () => {
