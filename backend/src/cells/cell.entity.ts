@@ -1,5 +1,6 @@
 import type { MultiPolygon, Polygon } from 'geojson'
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm'
+import { CellIndicatorEntity } from './cell-indicator.entity.js'
 
 @Entity({ name: 'cell' })
 export class CellEntity {
@@ -35,4 +36,6 @@ export class CellEntity {
     update: false,
   })
   areaSquareMeters: number
+
+  indicator?: CellIndicatorEntity
 }

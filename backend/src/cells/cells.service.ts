@@ -1,11 +1,13 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import { In, Repository } from 'typeorm'
+import { In, Repository, SelectQueryBuilder } from 'typeorm'
+import { BaselineVersionEntity } from '../baselines/baseline-version.entity.js'
 import { CitiesService } from '../cities/cities.service.js'
 import { ModelParamsService } from '../model-params/model-params.service.js'
 import { MODEL_PARAM_KEYS } from '../utils/constants/model-param-keys.js'
 import { AppPaginationMapper } from '../utils/pagination/app-pagination.mapper.js'
 import { AppResponse } from '../utils/response/app-response.js'
+import { CellIndicatorEntity } from './cell-indicator.entity.js'
 import { CellEntity } from './cell.entity.js'
 import { CellsMapper } from './cells.mapper.js'
 import { CellCollectionDto } from './dto/cell-collection.dto.js'
@@ -32,9 +34,7 @@ export class CellsService {
     cellsQuery: CellsQueryDto,
   ): Promise<AppResponse<CellCollectionDto>> {
     const { cityId, page, size } = cellsQuery
-    const cellQuery = this.cellRepository
-      .createQueryBuilder('cell')
-      .orderBy('cell.id')
+    const cellQuery = this.createReadQuery()
 
     if (cityId) {
       cellQuery.andWhere('cell.cityId = :cityId', { cityId })
@@ -54,7 +54,9 @@ export class CellsService {
   }
 
   async findById(id: number): Promise<CellFeatureDto> {
-    const cell = await this.cellRepository.findOneBy({ id })
+    const cell = await this.createReadQuery()
+      .where('cell.id = :id', { id })
+      .getOne()
 
     if (!cell) {
       throw new NotFoundException(`Cell ${id} not found`)
@@ -63,10 +65,28 @@ export class CellsService {
     return this.cellsMapper.toFeature(cell)
   }
 
+  private createReadQuery(): SelectQueryBuilder<CellEntity> {
+    return this.cellRepository
+      .createQueryBuilder('cell')
+      .leftJoin(
+        BaselineVersionEntity,
+        'baselineVersion',
+        'baselineVersion.cityId = cell.cityId AND baselineVersion.isCurrent',
+      )
+      .leftJoinAndMapOne(
+        'cell.indicator',
+        CellIndicatorEntity,
+        'indicator',
+        'indicator.cellId = cell.id AND indicator.baselineVersionId = baselineVersion.id',
+      )
+      .orderBy('cell.id')
+  }
+
   async generateCells(): Promise<CellGenerationDto> {
     const cityId = await this.citiesService.getImportedCityId()
-    const { value: cellSize } =
-      await this.modelParamsService.findByKey(MODEL_PARAM_KEYS.CELL_SIZE)
+    const { value: cellSize } = await this.modelParamsService.findByKey(
+      MODEL_PARAM_KEYS.CELL_SIZE,
+    )
 
     const gridCells: GridCell[] = await this.cellRepository.query(
       GENERATE_CELLS_QUERY,

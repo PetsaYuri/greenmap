@@ -46,6 +46,12 @@ export class ModelParamsService {
     return this.modelParamsMapper.toReadDto(modelParam)
   }
 
+  async findAllValues(): Promise<Record<string, number>> {
+    const modelParams = await this.modelParamRepository.find()
+
+    return this.modelParamsMapper.toValues(modelParams)
+  }
+
   async update(key: string, changes: UpdateModelParamDto): Promise<ModelParam> {
     const modelParam = await this.loadEntityOrThrow(key)
     const updatedModelParam = this.modelParamRepository.merge(
