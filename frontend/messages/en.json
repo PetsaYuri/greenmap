@@ -23,5 +23,19 @@
   },
   "language": {
     "label": "Language"
+  },
+  "cell": {
+    "indicator_label": "Indicator",
+    "indicator_title": "{name}, {unit}",
+    "greening_share": "Greening share",
+    "crown_cover": "Crown cover",
+    "access_share": "Access to green areas",
+    "cooling": "Cooling",
+    "co2_absorption": "CO₂ absorption",
+    "pollutant_removal": "Pollutant removal",
+    "unit_percent": "%",
+    "unit_celsius": "°C",
+    "unit_tonnes_per_year": "t/year",
+    "no_data": "No data"
   }
 }

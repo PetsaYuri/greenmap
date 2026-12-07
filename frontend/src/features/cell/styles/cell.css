@@ -1,0 +1,67 @@
+:root {
+  --cell-class-0: #b6d5f8;
+  --cell-class-1: #6aabf1;
+  --cell-class-2: #257de0;
+  --cell-class-3: #1b64be;
+  --cell-class-4: #0e3d7e;
+  --cell-no-data: #bdbdbd;
+  --cell-fill-opacity: 0.55;
+}
+
+.cell {
+  stroke: #ffffff;
+  stroke-width: 1;
+  fill-opacity: var(--cell-fill-opacity);
+}
+
+.cell-class-0 {
+  fill: var(--cell-class-0);
+}
+
+.cell-class-1 {
+  fill: var(--cell-class-1);
+}
+
+.cell-class-2 {
+  fill: var(--cell-class-2);
+}
+
+.cell-class-3 {
+  fill: var(--cell-class-3);
+}
+
+.cell-class-4 {
+  fill: var(--cell-class-4);
+}
+
+.cell-no-data {
+  fill: var(--cell-no-data);
+}
+
+.cell-swatch {
+  opacity: var(--cell-fill-opacity);
+}
+
+.cell-swatch-class-0 {
+  background-color: var(--cell-class-0);
+}
+
+.cell-swatch-class-1 {
+  background-color: var(--cell-class-1);
+}
+
+.cell-swatch-class-2 {
+  background-color: var(--cell-class-2);
+}
+
+.cell-swatch-class-3 {
+  background-color: var(--cell-class-3);
+}
+
+.cell-swatch-class-4 {
+  background-color: var(--cell-class-4);
+}
+
+.cell-swatch-no-data {
+  background-color: var(--cell-no-data);
+}

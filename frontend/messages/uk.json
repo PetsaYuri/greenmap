@@ -23,5 +23,19 @@
   },
   "language": {
     "label": "Мова"
+  },
+  "cell": {
+    "indicator_label": "Показник",
+    "indicator_title": "{name}, {unit}",
+    "greening_share": "Частка озеленення",
+    "crown_cover": "Покриття кроною",
+    "access_share": "Доступність зелених зон",
+    "cooling": "Охолодження",
+    "co2_absorption": "Поглинання CO₂",
+    "pollutant_removal": "Видалення забруднювачів",
+    "unit_percent": "%",
+    "unit_celsius": "°C",
+    "unit_tonnes_per_year": "т/рік",
+    "no_data": "Немає даних"
   }
 }
