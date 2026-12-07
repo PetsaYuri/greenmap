@@ -38,6 +38,10 @@ export const envValidationSchema = Joi.object({
     .integer()
     .positive()
     .required(),
+  NEXT_PUBLIC_API_CELLS_PATH: Joi.string()
+    .pattern(/^\/\S+$/)
+    .required(),
+  NEXT_PUBLIC_API_CELLS_PAGE_SIZE: Joi.number().integer().positive().required(),
   NEXT_PUBLIC_MAP_ATTRIBUTION: Joi.string().required(),
   NEXT_PUBLIC_MAP_CENTER: Joi.string()
     .pattern(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/)
@@ -51,6 +55,11 @@ export const envValidationSchema = Joi.object({
     .integer()
     .positive()
     .less(Joi.ref('NEXT_PUBLIC_MAP_BUILDINGS_PANE_Z_INDEX'))
+    .required(),
+  NEXT_PUBLIC_MAP_CELLS_PANE_Z_INDEX: Joi.number()
+    .integer()
+    .positive()
+    .greater(Joi.ref('NEXT_PUBLIC_MAP_BUILDINGS_PANE_Z_INDEX'))
     .required(),
   NEXT_PUBLIC_API_REQUEST_TIMEOUT_MS: Joi.number()
     .integer()

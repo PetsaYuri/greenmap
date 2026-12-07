@@ -3,10 +3,16 @@
 import 'leaflet/dist/leaflet.css'
 import type { Feature, MultiPolygon } from 'geojson'
 import { useTranslations } from 'next-intl'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { MapContainer } from 'react-leaflet'
 import { getBuildings } from '@/features/building/api/get-buildings'
 import { BuildingLayer } from '@/features/building/components/building-layer'
+import { getCells } from '@/features/cell/api/get-cells'
+import { CellLayer } from '@/features/cell/components/cell-layer'
+import { IndicatorLegend } from '@/features/cell/components/indicator-legend'
+import { IndicatorSwitcher } from '@/features/cell/components/indicator-switcher'
+import { CellIndicator } from '@/features/cell/enums/cell-indicator.enum'
+import { getIndicatorMaxValue } from '@/features/cell/utils/get-indicator-max-value'
 import { getCities } from '@/features/city/api/get-cities'
 import { getCity } from '@/features/city/api/get-city'
 import { CityBoundaryLayer } from '@/features/city/components/city-boundary-layer'
@@ -14,6 +20,7 @@ import { getContextObjects } from '@/features/context-object/api/get-context-obj
 import { ContextObjectLayer } from '@/features/context-object/components/context-object-layer'
 import { getGreenAreas } from '@/features/green-area/api/get-green-areas'
 import { GreenAreaLayer } from '@/features/green-area/components/green-area-layer'
+import type { CellProperties } from '@/shared/interfaces/cell-properties.interface'
 import type { City } from '@/shared/interfaces/city.interface'
 import type { ContextObjectProperties } from '@/shared/interfaces/context-object-properties.interface'
 import type { GreenAreaProperties } from '@/shared/interfaces/green-area-properties.interface'
@@ -31,6 +38,10 @@ export function MapView() {
   const [contextObjects, setContextObjects] = useState<
     Feature<MultiPolygon, ContextObjectProperties>[]
   >([])
+  const [cells, setCells] = useState<Feature<MultiPolygon, CellProperties>[]>(
+    [],
+  )
+  const [indicator, setIndicator] = useState(CellIndicator.GREENING_SHARE)
   const [isCityMissing, setIsCityMissing] = useState(false)
   const [loadError, setLoadError] = useState<unknown>(null)
 
@@ -73,6 +84,11 @@ export function MapView() {
               setContextObjects(loadedContextObjects)
             }
           }),
+          getCells(firstCity.id).then((loadedCells) => {
+            if (!isCancelled) {
+              setCells(loadedCells)
+            }
+          }),
         ])
       } catch (error) {
         if (!isCancelled) {
@@ -87,6 +103,11 @@ export function MapView() {
       isCancelled = true
     }
   }, [])
+
+  const indicatorMaxValue = useMemo(
+    () => getIndicatorMaxValue(cells, indicator),
+    [cells, indicator],
+  )
 
   if (loadError) {
     throw loadError
@@ -103,7 +124,22 @@ export function MapView() {
         <ContextObjectLayer contextObjects={contextObjects} />
         <BuildingLayer buildings={buildings} />
         <GreenAreaLayer greenAreas={greenAreas} />
+        <CellLayer
+          cells={cells}
+          indicator={indicator}
+          maxValue={indicatorMaxValue}
+        />
       </MapContainer>
+
+      {cells.length > 0 && (
+        <div className="absolute bottom-6 left-4 z-[1000] flex w-56 flex-col gap-3 rounded bg-white p-3 shadow">
+          <IndicatorSwitcher
+            indicator={indicator}
+            onIndicatorChange={setIndicator}
+          />
+          <IndicatorLegend indicator={indicator} maxValue={indicatorMaxValue} />
+        </div>
+      )}
 
       {isCityMissing && (
         <p className="absolute left-1/2 top-4 z-[1000] -translate-x-1/2 rounded bg-white px-4 py-2 shadow">
