@@ -13,6 +13,7 @@ import { ModelParamsModule } from '../model-params/model-params.module.js'
 import { AppController } from './app.controller.js'
 import { AppService } from './app.service.js'
 import { GreenAreasModule } from '../green-areas/green-areas.module.js'
+import { ScenariosModule } from '../scenarios/scenarios.module.js'
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { GreenAreasModule } from '../green-areas/green-areas.module.js'
     ContextObjectsModule,
     CellsModule,
     BaselinesModule,
+    ScenariosModule,
   ],
   controllers: [AppController],
   providers: [AppService],
