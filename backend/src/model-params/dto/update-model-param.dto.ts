@@ -4,22 +4,22 @@ import {
   IsNumber,
   IsOptional,
   IsString,
-  Max,
   MaxLength,
   Min,
   ValidateIf,
 } from 'class-validator'
+import { describeModelParamLimits } from '../../utils/functions/describe-model-param-limits.js'
 
 export class UpdateModelParamDto {
   @ApiPropertyOptional({
     type: Number,
     minimum: 0,
-    maximum: Number.MAX_SAFE_INTEGER,
+    description: describeModelParamLimits(),
+    example: 0.5,
   })
   @ValidateIf((dto: UpdateModelParamDto) => dto.value !== undefined)
   @IsNumber()
   @Min(0)
-  @Max(Number.MAX_SAFE_INTEGER)
   value?: number
 
   @Expose({ name: 'min_value', toClassOnly: true })
@@ -27,13 +27,13 @@ export class UpdateModelParamDto {
     name: 'min_value',
     type: Number,
     minimum: 0,
-    maximum: Number.MAX_SAFE_INTEGER,
     nullable: true,
+    description: describeModelParamLimits(),
+    example: 0.3,
   })
   @IsOptional()
   @IsNumber()
   @Min(0)
-  @Max(Number.MAX_SAFE_INTEGER)
   minValue?: number | null
 
   @Expose({ name: 'max_value', toClassOnly: true })
@@ -41,16 +41,21 @@ export class UpdateModelParamDto {
     name: 'max_value',
     type: Number,
     minimum: 0,
-    maximum: Number.MAX_SAFE_INTEGER,
     nullable: true,
+    description: describeModelParamLimits(),
+    example: 0.7,
   })
   @IsOptional()
   @IsNumber()
   @Min(0)
-  @Max(Number.MAX_SAFE_INTEGER)
   maxValue?: number | null
 
-  @ApiPropertyOptional({ type: String, maxLength: 255, nullable: true })
+  @ApiPropertyOptional({
+    type: String,
+    maxLength: 255,
+    nullable: true,
+    example: 'Частка крони за замовчуванням: парк',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(255)

@@ -9,6 +9,8 @@ import { ReadModelParamDto } from './dto/read-model-param.dto.js'
 import { UpdateModelParamDto } from './dto/update-model-param.dto.js'
 import { ModelParam } from './model-param.entity.js'
 import { ModelParamsMapper } from './model-params.mapper.js'
+import { MODEL_PARAM_UPPER_LIMITS } from '../utils/constants/model-param-upper-limits.js'
+import { POSITIVE_MODEL_PARAM_KEYS } from '../utils/constants/positive-model-param-keys.js'
 import { AppPaginationQueryDto } from '../utils/pagination/dto/app-pagination-query.dto.js'
 import { AppPaginationMapper } from '../utils/pagination/app-pagination.mapper.js'
 import { AppResponse } from '../utils/response/app-response.js'
@@ -59,6 +61,7 @@ export class ModelParamsService {
       changes,
     )
 
+    this.assertWithinModelLimits(updatedModelParam)
     this.assertValueWithinMinMax(updatedModelParam)
 
     return this.modelParamRepository.save(updatedModelParam)
@@ -72,6 +75,36 @@ export class ModelParamsService {
     }
 
     return modelParam
+  }
+
+  private assertWithinModelLimits({
+    key,
+    value,
+    minValue,
+    maxValue,
+  }: ModelParam) {
+    const upperLimit = MODEL_PARAM_UPPER_LIMITS[key]
+    const values = [value, minValue, maxValue].filter(
+      (paramValue) => paramValue !== null,
+    )
+
+    if (
+      upperLimit !== undefined &&
+      values.some((paramValue) => paramValue > upperLimit)
+    ) {
+      throw new BadRequestException(
+        `value, minValue and maxValue of "${key}" must not exceed ${upperLimit}`,
+      )
+    }
+
+    if (
+      POSITIVE_MODEL_PARAM_KEYS.includes(key) &&
+      values.some((paramValue) => paramValue <= 0)
+    ) {
+      throw new BadRequestException(
+        `value, minValue and maxValue of "${key}" must be greater than 0`,
+      )
+    }
   }
 
   private assertValueWithinMinMax({ value, minValue, maxValue }: ModelParam) {
