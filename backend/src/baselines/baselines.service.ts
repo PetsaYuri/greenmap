@@ -4,6 +4,9 @@ import { EntityManager, Repository } from 'typeorm'
 import { CellEntity } from '../cells/cell.entity.js'
 import { CitiesService } from '../cities/cities.service.js'
 import { ModelParamsService } from '../model-params/model-params.service.js'
+import { PLANTABLE_ROAD_KINDS } from '../shared/constants/plantable-road-kinds.js'
+import { UNPLANTABLE_CONTEXT_CATEGORIES } from '../shared/constants/unplantable-context-categories.js'
+import { ContextCategory } from '../shared/enums/context-category.js'
 import { MODEL_PARAM_KEYS } from '../utils/constants/model-param-keys.js'
 import { BaselineVersionEntity } from './baseline-version.entity.js'
 import { BaselinesMapper } from './baselines.mapper.js'
@@ -67,6 +70,9 @@ export class BaselinesService {
       cityId,
       JSON.stringify(this.baselinesMapper.toCrownShares(paramsSnapshot)),
       paramsSnapshot[MODEL_PARAM_KEYS.AGE_COEFFICIENT_YOUNG],
+      UNPLANTABLE_CONTEXT_CATEGORIES,
+      ContextCategory.ROAD,
+      PLANTABLE_ROAD_KINDS,
     ])
 
     const buildingCount = await this.insertRows(
@@ -77,6 +83,9 @@ export class BaselinesService {
         cityId,
         paramsSnapshot[MODEL_PARAM_KEYS.MIN_GREEN_AREA],
         paramsSnapshot[MODEL_PARAM_KEYS.ACCESS_RADIUS],
+        UNPLANTABLE_CONTEXT_CATEGORIES,
+        ContextCategory.ROAD,
+        PLANTABLE_ROAD_KINDS,
       ],
     )
 
