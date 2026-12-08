@@ -23,4 +23,7 @@ export enum CellMessageKey {
   FORECAST_HINT = 'forecast_hint',
   FORECAST_VALUE = 'forecast_value',
   CHANGE_WITH_ERROR = 'change_with_error',
+  VIEW_MODE_LABEL = 'view_mode_label',
+  VIEW_MODE_CURRENT = 'view_mode_current',
+  VIEW_MODE_FORECAST = 'view_mode_forecast',
 }

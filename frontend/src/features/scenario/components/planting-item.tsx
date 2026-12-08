@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl'
 import { GREEN_TYPE_MESSAGE_KEYS } from '@/features/green-area/constants/green-type-message-keys'
 import { AgeCategory } from '@/shared/enums/age-category'
 import { GreenType } from '@/shared/enums/green-type'
-import { SQUARE_METERS_PER_HECTARE } from '@/utils/constants/square-meters-per-hectare'
 import { ScenarioMessageKey } from '@/utils/i18n/enums/scenario-message-key.enum'
 import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.enum'
 import { AGE_CATEGORY_MESSAGE_KEYS } from '../constants/age-category-message-keys'
@@ -34,14 +33,9 @@ export function PlantingItem({
     MIN_EXCLUDED_AREA_SQUARE_METERS
 
   const formatArea = (squareMeters: number) =>
-    squareMeters < SQUARE_METERS_PER_HECTARE
-      ? translate(ScenarioMessageKey.AREA_SQUARE_METERS, {
-          value: Math.round(squareMeters),
-        })
-      : translate(ScenarioMessageKey.AREA_HECTARES, {
-          value:
-            Math.round((squareMeters / SQUARE_METERS_PER_HECTARE) * 100) / 100,
-        })
+    translate(ScenarioMessageKey.AREA_SQUARE_METERS, {
+      value: Math.round(squareMeters),
+    })
 
   return (
     <li
@@ -76,14 +70,14 @@ export function PlantingItem({
             </span>
           </div>
           {areBuildingsExcluded && (
-            <span className="text-xs text-gray-500">
+            <span className="text-sm text-gray-500">
               {translate(ScenarioMessageKey.DRAWN_AREA, {
                 area: formatArea(drawnAreaSquareMeters),
               })}
             </span>
           )}
           {!plantableGeometry && (
-            <span role="alert" className="text-xs text-red-700">
+            <span role="alert" className="text-sm text-red-700">
               {translate(ScenarioMessageKey.NO_PLANTABLE_AREA)}
             </span>
           )}

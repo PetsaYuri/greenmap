@@ -1,6 +1,7 @@
 'use client'
 
 import { GeoJSON, Pane } from 'react-leaflet'
+import { IndicatorViewMode } from '../enums/indicator-view-mode.enum'
 import '../styles/cell.css'
 import { getIndicatorClassIndex } from '../utils/get-indicator-class-index'
 import type { CellLayerProps } from './interfaces/cell-layer-props.interface'
@@ -13,14 +14,15 @@ export function CellLayer({
   indicator,
   maxValue,
   selectedCellId,
-  affectedCellIds,
+  cellResults,
+  viewMode,
 }: CellLayerProps) {
   if (cells.length === 0) {
     return null
   }
 
   const getDrawOrder = (cellId: number) =>
-    cellId === selectedCellId ? 2 : affectedCellIds.has(cellId) ? 1 : 0
+    cellId === selectedCellId ? 2 : cellResults.has(cellId) ? 1 : 0
   const orderedCells = [...cells].sort(
     (first, second) =>
       getDrawOrder(first.properties.id) - getDrawOrder(second.properties.id),
@@ -32,9 +34,13 @@ export function CellLayer({
       style={{ zIndex: CELL_PANE_Z_INDEX, pointerEvents: 'none' }}
     >
       {orderedCells.map((cell) => {
-        const value = cell.properties.indicators?.[indicator] ?? null
+        const result = cellResults.get(cell.properties.id)
+        const value =
+          result && viewMode === IndicatorViewMode.FORECAST
+            ? result[indicator].forecast
+            : (cell.properties.indicators?.[indicator] ?? null)
         const isSelected = cell.properties.id === selectedCellId
-        const isAffected = affectedCellIds.has(cell.properties.id)
+        const isAffected = result !== undefined
         const colorClassName =
           value === null
             ? 'cell-no-data'
@@ -44,7 +50,7 @@ export function CellLayer({
 
         return (
           <GeoJSON
-            key={`${cell.properties.id}-${indicator}-${isSelected}-${isAffected}`}
+            key={`${cell.properties.id}-${colorClassName}-${isSelected}-${isAffected}`}
             data={cell}
             style={{
               className: `cell ${colorClassName}${affectedClassName}${selectedClassName}`,

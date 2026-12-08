@@ -48,7 +48,10 @@
     "close": "Закрити",
     "forecast_hint": "Поточне значення → прогноз для розрахованих насаджень, зміна ± похибка",
     "forecast_value": "{current} → {forecast} {unit}",
-    "change_with_error": "{change} ± {error}"
+    "change_with_error": "{change} ± {error}",
+    "view_mode_label": "Значення",
+    "view_mode_current": "Поточні",
+    "view_mode_forecast": "Прогнозовані"
   },
   "scenario": {
     "title": "Нові насадження",
@@ -56,7 +59,6 @@
     "planting_title": "Насадження {number}",
     "area_label": "Площа висадження",
     "area_square_meters": "{value, number} м²",
-    "area_hectares": "{value, number} га",
     "drawn_area": "Намальовано {area}, без будівель, доріг, залізниць, водойм і парковок",
     "no_plantable_area": "Насадження повністю розташоване на будівлях, дорогах, залізницях, водоймах або парковках. Намалюйте його на вільній території.",
     "type_label": "Тип",
