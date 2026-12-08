@@ -1,8 +1,10 @@
+import type { Feature, MultiPolygon, Polygon } from 'geojson'
 import type { ScenarioPlanting } from '@/shared/interfaces/scenario-planting.interface'
 import type { ScenarioPlantingDraft } from '../../interfaces/scenario-planting-draft.interface'
 
 export interface PlantingPanelProps {
   plantings: ScenarioPlantingDraft[]
+  plantableGeometries: Map<string, Feature<Polygon | MultiPolygon> | null>
   selectedPlantingId: string | null
   overlappingPlantingIds: Set<string>
   onPlantingSelect: (id: string | null) => void

@@ -1,0 +1,1 @@
+export const MIN_EXCLUDED_AREA_SQUARE_METERS = 1

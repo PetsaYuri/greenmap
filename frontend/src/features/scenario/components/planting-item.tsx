@@ -9,11 +9,13 @@ import { SQUARE_METERS_PER_HECTARE } from '@/utils/constants/square-meters-per-h
 import { ScenarioMessageKey } from '@/utils/i18n/enums/scenario-message-key.enum'
 import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.enum'
 import { AGE_CATEGORY_MESSAGE_KEYS } from '../constants/age-category-message-keys'
+import { MIN_EXCLUDED_AREA_SQUARE_METERS } from '../constants/min-excluded-area-square-meters'
 import { CrownShareInput } from './crown-share-input'
 import type { PlantingItemProps } from './interfaces/planting-item-props.interface'
 
 export function PlantingItem({
   planting,
+  plantableGeometry,
   number,
   isSelected,
   isOverlapping,
@@ -23,16 +25,22 @@ export function PlantingItem({
 }: PlantingItemProps) {
   const translate = useTranslations(TranslationNamespace.SCENARIO)
   const translateGreenArea = useTranslations(TranslationNamespace.GREEN_AREA)
-  const areaSquareMeters = area(planting.geometry)
-  const formattedArea =
-    areaSquareMeters < SQUARE_METERS_PER_HECTARE
+  const drawnAreaSquareMeters = area(planting.geometry)
+  const plantableAreaSquareMeters = plantableGeometry
+    ? area(plantableGeometry)
+    : 0
+  const areBuildingsExcluded =
+    drawnAreaSquareMeters - plantableAreaSquareMeters >=
+    MIN_EXCLUDED_AREA_SQUARE_METERS
+
+  const formatArea = (squareMeters: number) =>
+    squareMeters < SQUARE_METERS_PER_HECTARE
       ? translate(ScenarioMessageKey.AREA_SQUARE_METERS, {
-          value: Math.round(areaSquareMeters),
+          value: Math.round(squareMeters),
         })
       : translate(ScenarioMessageKey.AREA_HECTARES, {
           value:
-            Math.round((areaSquareMeters / SQUARE_METERS_PER_HECTARE) * 100) /
-            100,
+            Math.round((squareMeters / SQUARE_METERS_PER_HECTARE) * 100) / 100,
         })
 
   return (
@@ -58,11 +66,27 @@ export function PlantingItem({
       </header>
 
       <div className="flex flex-col gap-2">
-        <div className="flex justify-between">
-          <span className="text-gray-600">
-            {translate(ScenarioMessageKey.AREA_LABEL)}
-          </span>
-          <span className="font-medium">{formattedArea}</span>
+        <div className="flex flex-col">
+          <div className="flex justify-between">
+            <span className="text-gray-600">
+              {translate(ScenarioMessageKey.AREA_LABEL)}
+            </span>
+            <span className="font-medium">
+              {formatArea(plantableAreaSquareMeters)}
+            </span>
+          </div>
+          {areBuildingsExcluded && (
+            <span className="text-xs text-gray-500">
+              {translate(ScenarioMessageKey.DRAWN_AREA, {
+                area: formatArea(drawnAreaSquareMeters),
+              })}
+            </span>
+          )}
+          {!plantableGeometry && (
+            <span role="alert" className="text-xs text-red-700">
+              {translate(ScenarioMessageKey.NO_PLANTABLE_AREA)}
+            </span>
+          )}
         </div>
 
         <label className="flex flex-col gap-1">
