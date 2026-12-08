@@ -2,13 +2,40 @@ export const INSERT_GREEN_FLAT_QUERY = `
   WITH ranked AS (
     SELECT
       green_area.id,
-      green_area.area_boundary_m AS geometry,
+      COALESCE(
+        ST_CollectionExtract(
+          ST_Difference(green_area.area_boundary_m, unplantable.geometry),
+          3
+        ),
+        green_area.area_boundary_m
+      ) AS geometry,
       COALESCE(
         green_area.crown_share::double precision,
         ($3::jsonb ->> green_area.type)::double precision
       ) * CASE WHEN green_area.age = 'young' THEN $4::double precision ELSE 1 END
         AS effective_crown_share
     FROM green_area
+    CROSS JOIN LATERAL (
+      SELECT ST_Union(covering.geometry) AS geometry
+      FROM (
+        SELECT building.area_boundary_m AS geometry
+        FROM building
+        WHERE building.city_id = $2
+          AND ST_Intersects(building.area_boundary_m, green_area.area_boundary_m)
+        UNION ALL
+        SELECT context_object.area_boundary_m
+        FROM context_object
+        WHERE context_object.city_id = $2
+          AND ST_Intersects(context_object.area_boundary_m, green_area.area_boundary_m)
+          AND (
+            context_object.category = ANY($5::text[])
+            OR (
+              context_object.category = $6
+              AND context_object.kind <> ALL($7::text[])
+            )
+          )
+      ) AS covering
+    ) AS unplantable
     WHERE green_area.city_id = $2
   ),
   flat AS (
