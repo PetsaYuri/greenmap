@@ -8,6 +8,9 @@ import { Repository } from 'typeorm'
 import { BaselineVersionEntity } from '../baselines/baseline-version.entity.js'
 import { CitiesService } from '../cities/cities.service.js'
 import { ModelParamsService } from '../model-params/model-params.service.js'
+import { PLANTABLE_ROAD_KINDS } from '../shared/constants/plantable-road-kinds.js'
+import { UNPLANTABLE_CONTEXT_CATEGORIES } from '../shared/constants/unplantable-context-categories.js'
+import { ContextCategory } from '../shared/enums/context-category.js'
 import { MODEL_PARAM_KEYS } from '../utils/constants/model-param-keys.js'
 import { ScenarioCalculationRequestDto } from './dto/scenario-calculation-request.dto.js'
 import { ScenarioCalculationDto } from './dto/scenario-calculation.dto.js'
@@ -66,6 +69,9 @@ export class ScenariosService {
         paramsSnapshot[MODEL_PARAM_KEYS.COOLING_COEFFICIENT],
         paramsSnapshot[MODEL_PARAM_KEYS.CO2_ABSORPTION],
         paramsSnapshot[MODEL_PARAM_KEYS.POLLUTANT_REMOVAL],
+        UNPLANTABLE_CONTEXT_CATEGORIES,
+        ContextCategory.ROAD,
+        PLANTABLE_ROAD_KINDS,
       ],
     )
 
@@ -85,6 +91,9 @@ export class ScenariosService {
       await this.baselineVersionRepository.query(VALIDATE_PLANTINGS_QUERY, [
         JSON.stringify(geometries),
         cityId,
+        UNPLANTABLE_CONTEXT_CATEGORIES,
+        ContextCategory.ROAD,
+        PLANTABLE_ROAD_KINDS,
       ])
 
     for (const {
@@ -92,6 +101,7 @@ export class ScenariosService {
       isValid,
       invalidReason,
       areaInCity,
+      plantableArea,
       overlappingPositions,
     } of checkedPlantings) {
       if (!isValid) {
@@ -106,6 +116,12 @@ export class ScenariosService {
         )
       }
 
+      if (plantableArea === 0) {
+        throw new BadRequestException(
+          `Planting ${position} lies entirely on unplantable land (buildings, roads, railways, water or parking)`,
+        )
+      }
+
       if (overlappingPositions) {
         throw new BadRequestException(
           `Planting ${position} overlaps plantings ${overlappingPositions.join(', ')}`,
@@ -114,7 +130,7 @@ export class ScenariosService {
     }
 
     return checkedPlantings.reduce(
-      (total, { areaInCity }) => total + areaInCity,
+      (total, { plantableArea }) => total + plantableArea,
       0,
     )
   }

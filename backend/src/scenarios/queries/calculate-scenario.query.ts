@@ -1,5 +1,5 @@
 export const CALCULATE_SCENARIO_QUERY = `
-  WITH planting AS (
+  WITH drawn AS (
     SELECT
       (item.value ->> 'effective_crown_share')::double precision
         AS effective_crown_share,
@@ -18,6 +18,41 @@ export const CALCULATE_SCENARIO_QUERY = `
     FROM jsonb_array_elements($1::jsonb) AS item(value)
     CROSS JOIN city
     WHERE city.id = $2
+  ),
+  planting AS (
+    SELECT
+      drawn.effective_crown_share,
+      COALESCE(
+        ST_Multi(
+          ST_CollectionExtract(
+            ST_Difference(drawn.geometry, unplantable.geometry),
+            3
+          )
+        ),
+        drawn.geometry
+      ) AS geometry
+    FROM drawn
+    CROSS JOIN LATERAL (
+      SELECT ST_Union(covering.geometry) AS geometry
+      FROM (
+        SELECT building.area_boundary_m AS geometry
+        FROM building
+        WHERE building.city_id = $2
+          AND ST_Intersects(building.area_boundary_m, drawn.geometry)
+        UNION ALL
+        SELECT context_object.area_boundary_m
+        FROM context_object
+        WHERE context_object.city_id = $2
+          AND ST_Intersects(context_object.area_boundary_m, drawn.geometry)
+          AND (
+            context_object.category = ANY($9::text[])
+            OR (
+              context_object.category = $10
+              AND context_object.kind <> ALL($11::text[])
+            )
+          )
+      ) AS covering
+    ) AS unplantable
   ),
   planting_union AS (
     SELECT ST_Union(planting.geometry) AS geometry FROM planting

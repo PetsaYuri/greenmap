@@ -8,7 +8,8 @@ export class ScenarioSummaryDto {
   @ApiProperty({
     name: 'planting_area_square_meters',
     type: Number,
-    description: 'Area of the new plantings inside the city, area(N)',
+    description:
+      'Plantable area of the new plantings: inside the city and outside buildings, roads, railways, water and parking, area(N)',
     example: 13845,
   })
   plantingAreaSquareMeters: number

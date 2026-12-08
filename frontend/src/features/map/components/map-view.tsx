@@ -22,10 +22,13 @@ import { getContextObjects } from '@/features/context-object/api/get-context-obj
 import { ContextObjectLayer } from '@/features/context-object/components/context-object-layer'
 import { getGreenAreas } from '@/features/green-area/api/get-green-areas'
 import { GreenAreaLayer } from '@/features/green-area/components/green-area-layer'
+import { PlantableAreaLayer } from '@/features/scenario/components/plantable-area-layer'
 import { PlantingDrawControl } from '@/features/scenario/components/planting-draw-control'
 import { PlantingPanel } from '@/features/scenario/components/planting-panel'
 import type { ScenarioPlantingDraft } from '@/features/scenario/interfaces/scenario-planting-draft.interface'
 import { findOverlappingPlantingIds } from '@/features/scenario/utils/find-overlapping-planting-ids'
+import { getPlantableGeometry } from '@/features/scenario/utils/get-plantable-geometry'
+import { toUnplantableAreas } from '@/features/scenario/utils/to-unplantable-areas'
 import { AgeCategory } from '@/shared/enums/age-category'
 import { GreenType } from '@/shared/enums/green-type'
 import type { CellProperties } from '@/shared/interfaces/cell-properties.interface'
@@ -134,6 +137,22 @@ export function MapView() {
     [plantings],
   )
 
+  const unplantableAreas = useMemo(
+    () => toUnplantableAreas(buildings, contextObjects),
+    [buildings, contextObjects],
+  )
+
+  const plantableGeometries = useMemo(
+    () =>
+      new Map(
+        plantings.map(({ id, geometry }) => [
+          id,
+          getPlantableGeometry(geometry, unplantableAreas),
+        ]),
+      ),
+    [plantings, unplantableAreas],
+  )
+
   const addPlanting = (id: string, geometry: Polygon) => {
     setPlantings((current) => [
       ...current,
@@ -184,6 +203,10 @@ export function MapView() {
         {!isDrawingModeOn && (
           <CellClickHandler cells={cells} onCellSelect={setSelectedCellId} />
         )}
+        <PlantableAreaLayer
+          plantableGeometries={plantableGeometries}
+          overlappingPlantingIds={overlappingPlantingIds}
+        />
         {city && (
           <PlantingDrawControl
             plantings={plantings}
@@ -203,6 +226,7 @@ export function MapView() {
         <div className="absolute left-14 top-3 z-[1000] flex max-h-[calc(100%-20rem)]">
           <PlantingPanel
             plantings={plantings}
+            plantableGeometries={plantableGeometries}
             selectedPlantingId={selectedPlantingId}
             overlappingPlantingIds={overlappingPlantingIds}
             onPlantingSelect={setSelectedPlantingId}

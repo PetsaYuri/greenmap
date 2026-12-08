@@ -3,5 +3,6 @@ export interface CheckedPlanting {
   isValid: boolean
   invalidReason: string
   areaInCity: number
+  plantableArea: number
   overlappingPositions: number[] | null
 }

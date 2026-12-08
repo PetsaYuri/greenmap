@@ -8,6 +8,7 @@ import { PlantingItem } from './planting-item'
 
 export function PlantingPanel({
   plantings,
+  plantableGeometries,
   selectedPlantingId,
   overlappingPlantingIds,
   onPlantingSelect,
@@ -43,6 +44,7 @@ export function PlantingPanel({
             <PlantingItem
               key={planting.id}
               planting={planting}
+              plantableGeometry={plantableGeometries.get(planting.id) ?? null}
               number={index + 1}
               isSelected={planting.id === selectedPlantingId}
               isOverlapping={overlappingPlantingIds.has(planting.id)}
