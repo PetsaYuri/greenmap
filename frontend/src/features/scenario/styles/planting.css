@@ -1,0 +1,22 @@
+:root {
+  --planting-color: #15803d;
+  --planting-selected-color: #111827;
+  --planting-overlapping-color: #dc2626;
+}
+
+.planting {
+  stroke: var(--planting-color);
+  stroke-width: 2;
+  fill: var(--planting-color);
+  fill-opacity: 0.35;
+}
+
+.planting-selected {
+  stroke: var(--planting-selected-color);
+  stroke-width: 3;
+}
+
+.planting-overlapping {
+  stroke: var(--planting-overlapping-color);
+  fill: var(--planting-overlapping-color);
+}

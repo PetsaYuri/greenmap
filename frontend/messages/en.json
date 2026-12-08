@@ -46,5 +46,22 @@
     "value_with_unit": "{value} {unit}",
     "unit_square_meters": "m²",
     "close": "Close"
+  },
+  "scenario": {
+    "title": "New plantings",
+    "empty_hint": "Draw a polygon with the tool on the left to add a planting.",
+    "planting_title": "Planting {number}",
+    "area_label": "Area",
+    "area_square_meters": "{value, number} m²",
+    "area_hectares": "{value, number} ha",
+    "type_label": "Type",
+    "crown_share_label": "Crown share (0–1)",
+    "crown_share_placeholder": "type default",
+    "crown_share_invalid": "Enter a value from 0 to 1",
+    "age_label": "Age",
+    "age_young": "Young",
+    "age_mature": "Mature",
+    "remove": "Remove",
+    "overlap_warning": "Plantings {numbers} overlap. Edit them so that they do not overlap."
   }
 }

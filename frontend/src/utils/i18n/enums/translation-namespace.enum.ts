@@ -5,4 +5,5 @@ export enum TranslationNamespace {
   GREEN_AREA = 'green_area',
   LANGUAGE = 'language',
   MAP = 'map',
+  SCENARIO = 'scenario',
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import 'leaflet/dist/leaflet.css'
-import type { Feature, MultiPolygon } from 'geojson'
+import type { Feature, MultiPolygon, Polygon } from 'geojson'
 import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useState } from 'react'
 import { MapContainer } from 'react-leaflet'
@@ -22,10 +22,17 @@ import { getContextObjects } from '@/features/context-object/api/get-context-obj
 import { ContextObjectLayer } from '@/features/context-object/components/context-object-layer'
 import { getGreenAreas } from '@/features/green-area/api/get-green-areas'
 import { GreenAreaLayer } from '@/features/green-area/components/green-area-layer'
+import { PlantingDrawControl } from '@/features/scenario/components/planting-draw-control'
+import { PlantingPanel } from '@/features/scenario/components/planting-panel'
+import type { ScenarioPlantingDraft } from '@/features/scenario/interfaces/scenario-planting-draft.interface'
+import { findOverlappingPlantingIds } from '@/features/scenario/utils/find-overlapping-planting-ids'
+import { AgeCategory } from '@/shared/enums/age-category'
+import { GreenType } from '@/shared/enums/green-type'
 import type { CellProperties } from '@/shared/interfaces/cell-properties.interface'
 import type { City } from '@/shared/interfaces/city.interface'
 import type { ContextObjectProperties } from '@/shared/interfaces/context-object-properties.interface'
 import type { GreenAreaProperties } from '@/shared/interfaces/green-area-properties.interface'
+import type { ScenarioPlanting } from '@/shared/interfaces/scenario-planting.interface'
 import { MapMessageKey } from '@/utils/i18n/enums/map-message-key.enum'
 import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.enum'
 import { MAP_CENTER, MAP_ZOOM } from '../config/map.config'
@@ -45,6 +52,11 @@ export function MapView() {
   )
   const [indicator, setIndicator] = useState(CellIndicator.GREENING_SHARE)
   const [selectedCellId, setSelectedCellId] = useState<number | null>(null)
+  const [plantings, setPlantings] = useState<ScenarioPlantingDraft[]>([])
+  const [selectedPlantingId, setSelectedPlantingId] = useState<string | null>(
+    null,
+  )
+  const [isDrawingModeOn, setIsDrawingModeOn] = useState(false)
   const [isCityMissing, setIsCityMissing] = useState(false)
   const [loadError, setLoadError] = useState<unknown>(null)
 
@@ -117,6 +129,37 @@ export function MapView() {
     [cells, selectedCellId],
   )
 
+  const overlappingPlantingIds = useMemo(
+    () => findOverlappingPlantingIds(plantings),
+    [plantings],
+  )
+
+  const addPlanting = (id: string, geometry: Polygon) => {
+    setPlantings((current) => [
+      ...current,
+      {
+        id,
+        geometry,
+        type: GreenType.PARK,
+        crown_share: null,
+        age: AgeCategory.MATURE,
+      },
+    ])
+  }
+
+  const updatePlanting = (id: string, changes: Partial<ScenarioPlanting>) => {
+    setPlantings((current) =>
+      current.map((planting) =>
+        planting.id === id ? { ...planting, ...changes } : planting,
+      ),
+    )
+  }
+
+  const removePlanting = (id: string) => {
+    setPlantings((current) => current.filter((planting) => planting.id !== id))
+    setSelectedPlantingId((current) => (current === id ? null : current))
+  }
+
   if (loadError) {
     throw loadError
   }
@@ -138,8 +181,36 @@ export function MapView() {
           maxValue={indicatorMaxValue}
           selectedCellId={selectedCellId}
         />
-        <CellClickHandler cells={cells} onCellSelect={setSelectedCellId} />
+        {!isDrawingModeOn && (
+          <CellClickHandler cells={cells} onCellSelect={setSelectedCellId} />
+        )}
+        {city && (
+          <PlantingDrawControl
+            plantings={plantings}
+            selectedPlantingId={selectedPlantingId}
+            overlappingPlantingIds={overlappingPlantingIds}
+            onPlantingCreate={addPlanting}
+            onPlantingChange={(id, geometry) =>
+              updatePlanting(id, { geometry })
+            }
+            onPlantingRemove={removePlanting}
+            onModeChange={setIsDrawingModeOn}
+          />
+        )}
       </MapContainer>
+
+      {city && (
+        <div className="absolute left-14 top-3 z-[1000] flex max-h-[calc(100%-20rem)]">
+          <PlantingPanel
+            plantings={plantings}
+            selectedPlantingId={selectedPlantingId}
+            overlappingPlantingIds={overlappingPlantingIds}
+            onPlantingSelect={setSelectedPlantingId}
+            onPlantingUpdate={updatePlanting}
+            onPlantingRemove={removePlanting}
+          />
+        </div>
+      )}
 
       {selectedCell && (
         <div className="absolute right-4 top-16 z-[1000]">
