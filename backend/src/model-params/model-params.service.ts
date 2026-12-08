@@ -7,6 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm'
 import { Repository } from 'typeorm'
 import { ReadModelParamDto } from './dto/read-model-param.dto.js'
 import { UpdateModelParamDto } from './dto/update-model-param.dto.js'
+import type { ModelParamRange } from './interfaces/model-param-range.interface.js'
 import { ModelParam } from './model-param.entity.js'
 import { ModelParamsMapper } from './model-params.mapper.js'
 import { MODEL_PARAM_UPPER_LIMITS } from '../utils/constants/model-param-upper-limits.js'
@@ -52,6 +53,12 @@ export class ModelParamsService {
     const modelParams = await this.modelParamRepository.find()
 
     return this.modelParamsMapper.toValues(modelParams)
+  }
+
+  async findAllRanges(): Promise<Record<string, ModelParamRange>> {
+    const modelParams = await this.modelParamRepository.find()
+
+    return this.modelParamsMapper.toRanges(modelParams)
   }
 
   async update(key: string, changes: UpdateModelParamDto): Promise<ModelParam> {

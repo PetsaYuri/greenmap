@@ -1,6 +1,7 @@
 export interface ScenarioCellRow {
   cellId: number
   inspireCode: string
+  areaSquareMeters: number
   greenAreaDelta: number
   crownAreaDelta: number
   buildingsGainingAccess: number

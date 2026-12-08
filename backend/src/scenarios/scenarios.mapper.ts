@@ -1,13 +1,21 @@
 import { Injectable } from '@nestjs/common'
 import { plainToInstance } from 'class-transformer'
+import type { ModelParamRange } from '../model-params/interfaces/model-param-range.interface.js'
 import { AgeCategory } from '../shared/enums/age-category.js'
 import { CROWN_SHARE_PARAM_KEYS } from '../utils/constants/crown-share-param-keys.js'
 import { MODEL_PARAM_KEYS } from '../utils/constants/model-param-keys.js'
+import { combineUncertainties } from '../utils/functions/combine-uncertainties.js'
+import { getPrecisionLevel } from '../utils/functions/get-precision-level.js'
+import { getRelativeUncertainty } from '../utils/functions/get-relative-uncertainty.js'
 import { IndicatorChangeDto } from './dto/indicator-change.dto.js'
+import { IndicatorPrecisionDto } from './dto/indicator-precision.dto.js'
 import { ScenarioCalculationDto } from './dto/scenario-calculation.dto.js'
 import { ScenarioCellResultDto } from './dto/scenario-cell-result.dto.js'
+import { ScenarioEfficiencyDto } from './dto/scenario-efficiency.dto.js'
 import { ScenarioPlantingDto } from './dto/scenario-planting.dto.js'
+import { ScenarioPrecisionDto } from './dto/scenario-precision.dto.js'
 import { ScenarioSummaryDto } from './dto/scenario-summary.dto.js'
+import type { IndicatorUncertainties } from './interfaces/indicator-uncertainties.interface.js'
 import type { ScenarioCellRow } from './interfaces/scenario-cell-row.interface.js'
 
 @Injectable()
@@ -25,38 +33,100 @@ export class ScenariosMapper {
     return share * ageCoefficient
   }
 
+  toUncertainties(
+    plantings: ScenarioPlantingDto[],
+    paramsSnapshot: Record<string, number>,
+    ranges: Record<string, ModelParamRange>,
+  ): IndicatorUncertainties {
+    const toParamUncertainty = (key: string) =>
+      getRelativeUncertainty(
+        paramsSnapshot[key],
+        ranges[key]?.minValue ?? null,
+        ranges[key]?.maxValue ?? null,
+      )
+    const crownShareUncertainty = Math.max(
+      0,
+      ...plantings
+        .filter(
+          ({ crownShare }) => crownShare === undefined || crownShare === null,
+        )
+        .map(({ type }) => toParamUncertainty(CROWN_SHARE_PARAM_KEYS[type])),
+    )
+    const ageUncertainty = plantings.some(
+      ({ age }) => age === AgeCategory.YOUNG,
+    )
+      ? toParamUncertainty(MODEL_PARAM_KEYS.AGE_COEFFICIENT_YOUNG)
+      : 0
+    const crownUncertainties = [crownShareUncertainty, ageUncertainty]
+
+    return {
+      greeningShare: 0,
+      crownCover: combineUncertainties(crownUncertainties),
+      accessShare: 0,
+      cooling: combineUncertainties([
+        ...crownUncertainties,
+        toParamUncertainty(MODEL_PARAM_KEYS.COOLING_COEFFICIENT),
+      ]),
+      co2Absorption: combineUncertainties([
+        ...crownUncertainties,
+        toParamUncertainty(MODEL_PARAM_KEYS.CO2_ABSORPTION),
+      ]),
+      pollutantRemoval: combineUncertainties([
+        ...crownUncertainties,
+        toParamUncertainty(MODEL_PARAM_KEYS.POLLUTANT_REMOVAL),
+      ]),
+    }
+  }
+
   toCalculationDto(
     baselineVersionId: number,
     rows: ScenarioCellRow[],
+    plantingArea: number,
+    uncertainties: IndicatorUncertainties,
   ): ScenarioCalculationDto {
     return plainToInstance(ScenarioCalculationDto, {
       baselineVersionId,
-      cells: rows.map((row) => this.toCellResultDto(row)),
-      summary: this.toSummaryDto(rows),
+      cells: rows.map((row) => this.toCellResultDto(row, uncertainties)),
+      summary: this.toSummaryDto(rows, plantingArea, uncertainties),
     })
   }
 
-  private toCellResultDto(row: ScenarioCellRow): ScenarioCellResultDto {
+  private toCellResultDto(
+    row: ScenarioCellRow,
+    uncertainties: IndicatorUncertainties,
+  ): ScenarioCellResultDto {
     return plainToInstance(ScenarioCellResultDto, {
       id: row.cellId,
       inspireCode: row.inspireCode,
       greeningShare: this.toIndicatorChange(
         row.greeningShare,
         row.greeningShareDelta,
+        uncertainties.greeningShare,
       ),
-      crownCover: this.toIndicatorChange(row.crownCover, row.crownCoverDelta),
+      crownCover: this.toIndicatorChange(
+        row.crownCover,
+        row.crownCoverDelta,
+        uncertainties.crownCover,
+      ),
       accessShare: this.toIndicatorChange(
         row.accessShare,
         row.accessShareDelta,
+        uncertainties.accessShare,
       ),
-      cooling: this.toIndicatorChange(row.cooling, row.coolingDelta),
+      cooling: this.toIndicatorChange(
+        row.cooling,
+        row.coolingDelta,
+        uncertainties.cooling,
+      ),
       co2Absorption: this.toIndicatorChange(
         row.co2Absorption,
         row.co2AbsorptionDelta,
+        uncertainties.co2Absorption,
       ),
       pollutantRemoval: this.toIndicatorChange(
         row.pollutantRemoval,
         row.pollutantRemovalDelta,
+        uncertainties.pollutantRemoval,
       ),
     })
   }
@@ -64,16 +134,23 @@ export class ScenariosMapper {
   private toIndicatorChange(
     current: number | null,
     delta: number | null,
+    uncertainty: number,
   ): IndicatorChangeDto {
     return plainToInstance(IndicatorChangeDto, {
       current,
       forecast: current === null || delta === null ? null : current + delta,
       delta,
+      error: delta === null ? null : uncertainty * Math.abs(delta),
     })
   }
 
-  private toSummaryDto(rows: ScenarioCellRow[]): ScenarioSummaryDto {
+  private toSummaryDto(
+    rows: ScenarioCellRow[],
+    plantingArea: number,
+    uncertainties: IndicatorUncertainties,
+  ): ScenarioSummaryDto {
     return plainToInstance(ScenarioSummaryDto, {
+      plantingAreaSquareMeters: Math.round(plantingArea),
       newGreenAreaSquareMeters: Math.round(
         this.sum(rows, (row) => row.greenAreaDelta),
       ),
@@ -86,6 +163,48 @@ export class ScenariosMapper {
         rows,
         (row) => row.buildingsGainingAccess,
       ),
+      precision: this.toPrecisionDto(uncertainties),
+      efficiency: this.toEfficiencyDto(rows, plantingArea),
+    })
+  }
+
+  private toPrecisionDto(
+    uncertainties: IndicatorUncertainties,
+  ): ScenarioPrecisionDto {
+    return plainToInstance(
+      ScenarioPrecisionDto,
+      Object.fromEntries(
+        Object.entries(uncertainties).map(([indicator, uncertainty]) => [
+          indicator,
+          plainToInstance(IndicatorPrecisionDto, {
+            uncertainty,
+            precision: Math.max(0, 1 - uncertainty) * 100,
+            level: getPrecisionLevel(uncertainty),
+          }),
+        ]),
+      ),
+    )
+  }
+
+  private toEfficiencyDto(
+    rows: ScenarioCellRow[],
+    plantingArea: number,
+  ): ScenarioEfficiencyDto {
+    const hectares = plantingArea * 1e-4
+    const perHectare = (select: (row: ScenarioCellRow) => number) =>
+      hectares > 0 ? this.sum(rows, select) / hectares : 0
+
+    return plainToInstance(ScenarioEfficiencyDto, {
+      greeningShare: perHectare((row) => row.greenAreaDelta),
+      crownCover: perHectare(
+        (row) => (row.crownCoverDelta * row.areaSquareMeters) / 100,
+      ),
+      accessShare: perHectare((row) => row.buildingsGainingAccess),
+      cooling: perHectare(
+        (row) => row.coolingDelta * row.areaSquareMeters * 1e-4,
+      ),
+      co2Absorption: perHectare((row) => row.co2AbsorptionDelta),
+      pollutantRemoval: perHectare((row) => row.pollutantRemovalDelta),
     })
   }
 
