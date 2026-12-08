@@ -16,4 +16,10 @@ export enum ScenarioMessageKey {
   AGE_MATURE = 'age_mature',
   REMOVE = 'remove',
   OVERLAP_WARNING = 'overlap_warning',
+  CALCULATE = 'calculate',
+  CALCULATING = 'calculating',
+  CALCULATE_BLOCKED = 'calculate_blocked',
+  CALCULATION_DONE = 'calculation_done',
+  CALCULATION_REJECTED = 'calculation_rejected',
+  CALCULATION_FAILED = 'calculation_failed',
 }

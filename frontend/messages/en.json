@@ -45,7 +45,10 @@
     "buildings_with_access_value": "{withAccess, number} of {total, number}",
     "value_with_unit": "{value} {unit}",
     "unit_square_meters": "m²",
-    "close": "Close"
+    "close": "Close",
+    "forecast_hint": "Current value → forecast for the calculated plantings, change ± error",
+    "forecast_value": "{current} → {forecast} {unit}",
+    "change_with_error": "{change} ± {error}"
   },
   "scenario": {
     "title": "New plantings",
@@ -64,6 +67,12 @@
     "age_young": "Young",
     "age_mature": "Mature",
     "remove": "Remove",
-    "overlap_warning": "Plantings {numbers} overlap. Edit them so that they do not overlap."
+    "overlap_warning": "Plantings {numbers} overlap. Edit them so that they do not overlap.",
+    "calculate": "Calculate",
+    "calculating": "Calculating…",
+    "calculate_blocked": "Fix the plantings marked in red to calculate.",
+    "calculation_done": "{count, plural, one {# cell is affected} other {# cells are affected}}. Select a cell to see its forecast.",
+    "calculation_rejected": "The plantings were rejected: {details}",
+    "calculation_failed": "The calculation failed. Try again later."
   }
 }

@@ -6,6 +6,7 @@
   --cell-class-4: #0e3d7e;
   --cell-no-data: #bdbdbd;
   --cell-fill-opacity: 0.55;
+  --cell-affected-stroke: #ea580c;
 }
 
 .cell {
@@ -36,6 +37,11 @@
 
 .cell-no-data {
   fill: var(--cell-no-data);
+}
+
+.cell-affected {
+  stroke: var(--cell-affected-stroke);
+  stroke-width: 2.5;
 }
 
 .cell-selected {

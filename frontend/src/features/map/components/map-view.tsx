@@ -25,6 +25,7 @@ import { GreenAreaLayer } from '@/features/green-area/components/green-area-laye
 import { PlantableAreaLayer } from '@/features/scenario/components/plantable-area-layer'
 import { PlantingDrawControl } from '@/features/scenario/components/planting-draw-control'
 import { PlantingPanel } from '@/features/scenario/components/planting-panel'
+import { useScenarioCalculation } from '@/features/scenario/hooks/use-scenario-calculation'
 import type { ScenarioPlantingDraft } from '@/features/scenario/interfaces/scenario-planting-draft.interface'
 import { findOverlappingPlantingIds } from '@/features/scenario/utils/find-overlapping-planting-ids'
 import { getPlantableGeometry } from '@/features/scenario/utils/get-plantable-geometry'
@@ -62,6 +63,8 @@ export function MapView() {
   const [isDrawingModeOn, setIsDrawingModeOn] = useState(false)
   const [isCityMissing, setIsCityMissing] = useState(false)
   const [loadError, setLoadError] = useState<unknown>(null)
+  const calculationState = useScenarioCalculation(plantings)
+  const { calculation } = calculationState
 
   useEffect(() => {
     let isCancelled = false
@@ -132,6 +135,16 @@ export function MapView() {
     [cells, selectedCellId],
   )
 
+  const affectedCellIds = useMemo(
+    () => new Set(calculation?.cells.map(({ id }) => id)),
+    [calculation],
+  )
+
+  const selectedCellResult = useMemo(
+    () => calculation?.cells.find(({ id }) => id === selectedCellId) ?? null,
+    [calculation, selectedCellId],
+  )
+
   const overlappingPlantingIds = useMemo(
     () => findOverlappingPlantingIds(plantings),
     [plantings],
@@ -199,6 +212,7 @@ export function MapView() {
           indicator={indicator}
           maxValue={indicatorMaxValue}
           selectedCellId={selectedCellId}
+          affectedCellIds={affectedCellIds}
         />
         {!isDrawingModeOn && (
           <CellClickHandler cells={cells} onCellSelect={setSelectedCellId} />
@@ -229,6 +243,7 @@ export function MapView() {
             plantableGeometries={plantableGeometries}
             selectedPlantingId={selectedPlantingId}
             overlappingPlantingIds={overlappingPlantingIds}
+            calculationState={calculationState}
             onPlantingSelect={setSelectedPlantingId}
             onPlantingUpdate={updatePlanting}
             onPlantingRemove={removePlanting}
@@ -240,6 +255,7 @@ export function MapView() {
         <div className="absolute right-4 top-16 z-[1000]">
           <CellPanel
             cell={selectedCell}
+            result={selectedCellResult}
             onClose={() => setSelectedCellId(null)}
           />
         </div>

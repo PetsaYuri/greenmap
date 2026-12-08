@@ -20,4 +20,7 @@ export enum CellMessageKey {
   VALUE_WITH_UNIT = 'value_with_unit',
   UNIT_SQUARE_METERS = 'unit_square_meters',
   CLOSE = 'close',
+  FORECAST_HINT = 'forecast_hint',
+  FORECAST_VALUE = 'forecast_value',
+  CHANGE_WITH_ERROR = 'change_with_error',
 }

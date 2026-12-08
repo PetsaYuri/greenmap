@@ -175,5 +175,8 @@ export const CALCULATE_SCENARIO_QUERY = `
       cell_change.crown_area_delta / cell_change.area_square_meters * 100
     ) AS value
   ) AS crown_cover_change
+  WHERE cell_change.green_area_delta > 0
+    OR cell_change.crown_area_delta > 0
+    OR cell_change.buildings_gaining_access > 0
   ORDER BY cell_change.id
 `

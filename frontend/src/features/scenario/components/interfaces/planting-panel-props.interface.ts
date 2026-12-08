@@ -1,5 +1,6 @@
 import type { Feature, MultiPolygon, Polygon } from 'geojson'
 import type { ScenarioPlanting } from '@/shared/interfaces/scenario-planting.interface'
+import type { ScenarioCalculationState } from '../../interfaces/scenario-calculation-state.interface'
 import type { ScenarioPlantingDraft } from '../../interfaces/scenario-planting-draft.interface'
 
 export interface PlantingPanelProps {
@@ -7,6 +8,7 @@ export interface PlantingPanelProps {
   plantableGeometries: Map<string, Feature<Polygon | MultiPolygon> | null>
   selectedPlantingId: string | null
   overlappingPlantingIds: Set<string>
+  calculationState: ScenarioCalculationState
   onPlantingSelect: (id: string | null) => void
   onPlantingUpdate: (id: string, changes: Partial<ScenarioPlanting>) => void
   onPlantingRemove: (id: string) => void
