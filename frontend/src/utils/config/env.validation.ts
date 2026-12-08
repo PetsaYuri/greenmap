@@ -61,6 +61,11 @@ export const envValidationSchema = Joi.object({
     .positive()
     .greater(Joi.ref('NEXT_PUBLIC_MAP_BUILDINGS_PANE_Z_INDEX'))
     .required(),
+  NEXT_PUBLIC_MAP_PLANTINGS_PANE_Z_INDEX: Joi.number()
+    .integer()
+    .positive()
+    .greater(Joi.ref('NEXT_PUBLIC_MAP_CELLS_PANE_Z_INDEX'))
+    .required(),
   NEXT_PUBLIC_API_REQUEST_TIMEOUT_MS: Joi.number()
     .integer()
     .positive()

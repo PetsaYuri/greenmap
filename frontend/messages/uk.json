@@ -46,5 +46,22 @@
     "value_with_unit": "{value} {unit}",
     "unit_square_meters": "м²",
     "close": "Закрити"
+  },
+  "scenario": {
+    "title": "Нові насадження",
+    "empty_hint": "Намалюйте полігон інструментом ліворуч, щоб додати насадження.",
+    "planting_title": "Насадження {number}",
+    "area_label": "Площа",
+    "area_square_meters": "{value, number} м²",
+    "area_hectares": "{value, number} га",
+    "type_label": "Тип",
+    "crown_share_label": "Частка крони (0–1)",
+    "crown_share_placeholder": "за типом",
+    "crown_share_invalid": "Введіть значення від 0 до 1",
+    "age_label": "Вік",
+    "age_young": "Молоде",
+    "age_mature": "Зріле",
+    "remove": "Видалити",
+    "overlap_warning": "Насадження {numbers} перекриваються. Змініть їх так, щоб вони не перекривалися."
   }
 }

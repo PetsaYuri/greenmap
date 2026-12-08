@@ -1,0 +1,17 @@
+export enum ScenarioMessageKey {
+  TITLE = 'title',
+  EMPTY_HINT = 'empty_hint',
+  PLANTING_TITLE = 'planting_title',
+  AREA_LABEL = 'area_label',
+  AREA_SQUARE_METERS = 'area_square_meters',
+  AREA_HECTARES = 'area_hectares',
+  TYPE_LABEL = 'type_label',
+  CROWN_SHARE_LABEL = 'crown_share_label',
+  CROWN_SHARE_PLACEHOLDER = 'crown_share_placeholder',
+  CROWN_SHARE_INVALID = 'crown_share_invalid',
+  AGE_LABEL = 'age_label',
+  AGE_YOUNG = 'age_young',
+  AGE_MATURE = 'age_mature',
+  REMOVE = 'remove',
+  OVERLAP_WARNING = 'overlap_warning',
+}
