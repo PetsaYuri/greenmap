@@ -9,4 +9,12 @@ export class IndicatorChangeDto {
 
   @ApiProperty({ type: Number, nullable: true, example: 2.7 })
   delta: number | null
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'Error margin of the delta, δY·|ΔY|',
+    example: 1.1,
+  })
+  error: number | null
 }

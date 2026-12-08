@@ -109,6 +109,7 @@ export const CALCULATE_SCENARIO_QUERY = `
   SELECT
     cell_change.id AS "cellId",
     cell_change.inspire_code AS "inspireCode",
+    cell_change.area_square_meters AS "areaSquareMeters",
     cell_change.green_area_delta AS "greenAreaDelta",
     cell_change.crown_area_delta AS "crownAreaDelta",
     cell_change.buildings_gaining_access AS "buildingsGainingAccess",

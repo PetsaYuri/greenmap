@@ -1,7 +1,18 @@
 import { ApiProperty } from '@nestjs/swagger'
-import { Expose } from 'class-transformer'
+import { Expose, Type } from 'class-transformer'
+import { ScenarioEfficiencyDto } from './scenario-efficiency.dto.js'
+import { ScenarioPrecisionDto } from './scenario-precision.dto.js'
 
 export class ScenarioSummaryDto {
+  @Expose({ name: 'planting_area_square_meters', toPlainOnly: true })
+  @ApiProperty({
+    name: 'planting_area_square_meters',
+    type: Number,
+    description: 'Area of the new plantings inside the city, area(N)',
+    example: 13845,
+  })
+  plantingAreaSquareMeters: number
+
   @Expose({ name: 'new_green_area_square_meters', toPlainOnly: true })
   @ApiProperty({
     name: 'new_green_area_square_meters',
@@ -46,4 +57,18 @@ export class ScenarioSummaryDto {
     example: 35,
   })
   buildingsGainingAccess: number
+
+  @Type(() => ScenarioPrecisionDto)
+  @ApiProperty({
+    type: ScenarioPrecisionDto,
+    description: 'Forecast precision of each indicator, the same for all cells',
+  })
+  precision: ScenarioPrecisionDto
+
+  @Type(() => ScenarioEfficiencyDto)
+  @ApiProperty({
+    type: ScenarioEfficiencyDto,
+    description: 'Specific efficiency E_Y of each indicator',
+  })
+  efficiency: ScenarioEfficiencyDto
 }

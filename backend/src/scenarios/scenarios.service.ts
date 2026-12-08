@@ -7,6 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm'
 import { Repository } from 'typeorm'
 import { BaselineVersionEntity } from '../baselines/baseline-version.entity.js'
 import { CitiesService } from '../cities/cities.service.js'
+import { ModelParamsService } from '../model-params/model-params.service.js'
 import { MODEL_PARAM_KEYS } from '../utils/constants/model-param-keys.js'
 import { ScenarioCalculationRequestDto } from './dto/scenario-calculation-request.dto.js'
 import { ScenarioCalculationDto } from './dto/scenario-calculation.dto.js'
@@ -22,6 +23,7 @@ export class ScenariosService {
     @InjectRepository(BaselineVersionEntity)
     private readonly baselineVersionRepository: Repository<BaselineVersionEntity>,
     private readonly citiesService: CitiesService,
+    private readonly modelParamsService: ModelParamsService,
     private readonly scenariosMapper: ScenariosMapper,
   ) {}
 
@@ -38,12 +40,13 @@ export class ScenariosService {
       throw new ConflictException('Compute the baseline indicators first')
     }
 
-    await this.assertPlantingsValid(
+    const plantingArea = await this.checkPlantings(
       plantings.map(({ geometry }) => geometry),
       cityId,
     )
 
     const { id, paramsSnapshot } = baselineVersion
+    const ranges = await this.modelParamsService.findAllRanges()
     const scenarioPlantings = plantings.map((planting) => ({
       geometry: planting.geometry,
       effective_crown_share: this.scenariosMapper.toEffectiveCrownShare(
@@ -66,13 +69,18 @@ export class ScenariosService {
       ],
     )
 
-    return this.scenariosMapper.toCalculationDto(id, rows)
+    return this.scenariosMapper.toCalculationDto(
+      id,
+      rows,
+      plantingArea,
+      this.scenariosMapper.toUncertainties(plantings, paramsSnapshot, ranges),
+    )
   }
 
-  private async assertPlantingsValid(
+  private async checkPlantings(
     geometries: unknown[],
     cityId: number,
-  ): Promise<void> {
+  ): Promise<number> {
     const checkedPlantings: CheckedPlanting[] =
       await this.baselineVersionRepository.query(VALIDATE_PLANTINGS_QUERY, [
         JSON.stringify(geometries),
@@ -104,5 +112,10 @@ export class ScenariosService {
         )
       }
     }
+
+    return checkedPlantings.reduce(
+      (total, { areaInCity }) => total + areaInCity,
+      0,
+    )
   }
 }
