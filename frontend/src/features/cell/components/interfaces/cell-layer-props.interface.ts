@@ -7,4 +7,5 @@ export interface CellLayerProps {
   indicator: CellIndicator
   maxValue: number
   selectedCellId: number | null
+  affectedCellIds: Set<number>
 }

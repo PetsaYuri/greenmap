@@ -5,12 +5,14 @@ import { ScenarioMessageKey } from '@/utils/i18n/enums/scenario-message-key.enum
 import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.enum'
 import type { PlantingPanelProps } from './interfaces/planting-panel-props.interface'
 import { PlantingItem } from './planting-item'
+import { ScenarioCalculationControl } from './scenario-calculation-control'
 
 export function PlantingPanel({
   plantings,
   plantableGeometries,
   selectedPlantingId,
   overlappingPlantingIds,
+  calculationState,
   onPlantingSelect,
   onPlantingUpdate,
   onPlantingRemove,
@@ -19,6 +21,9 @@ export function PlantingPanel({
   const overlappingNumbers = plantings
     .map(({ id }, index) => (overlappingPlantingIds.has(id) ? index + 1 : null))
     .filter((number) => number !== null)
+  const hasPlantingWithoutPlantableArea = plantings.some(
+    ({ id }) => !plantableGeometries.get(id),
+  )
 
   return (
     <section className="flex max-h-full w-72 flex-col gap-2 rounded bg-white p-3 text-sm text-gray-900 shadow">
@@ -58,6 +63,15 @@ export function PlantingPanel({
             />
           ))}
         </ol>
+      )}
+
+      {plantings.length > 0 && (
+        <ScenarioCalculationControl
+          calculationState={calculationState}
+          isBlocked={
+            overlappingNumbers.length > 0 || hasPlantingWithoutPlantableArea
+          }
+        />
       )}
     </section>
   )

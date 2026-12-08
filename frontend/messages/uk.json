@@ -45,7 +45,10 @@
     "buildings_with_access_value": "{withAccess, number} з {total, number}",
     "value_with_unit": "{value} {unit}",
     "unit_square_meters": "м²",
-    "close": "Закрити"
+    "close": "Закрити",
+    "forecast_hint": "Поточне значення → прогноз для розрахованих насаджень, зміна ± похибка",
+    "forecast_value": "{current} → {forecast} {unit}",
+    "change_with_error": "{change} ± {error}"
   },
   "scenario": {
     "title": "Нові насадження",
@@ -64,6 +67,12 @@
     "age_young": "Молоде",
     "age_mature": "Зріле",
     "remove": "Видалити",
-    "overlap_warning": "Насадження {numbers} перекриваються. Змініть їх так, щоб вони не перекривалися."
+    "overlap_warning": "Насадження {numbers} перекриваються. Змініть їх так, щоб вони не перекривалися.",
+    "calculate": "Розрахувати",
+    "calculating": "Розрахунок…",
+    "calculate_blocked": "Виправте позначені червоним насадження, щоб виконати розрахунок.",
+    "calculation_done": "{count, plural, one {Зачеплено # комірку} few {Зачеплено # комірки} many {Зачеплено # комірок} other {Зачеплено # комірки}}. Виберіть комірку, щоб побачити прогноз.",
+    "calculation_rejected": "Насадження відхилено: {details}",
+    "calculation_failed": "Не вдалося виконати розрахунок. Спробуйте пізніше."
   }
 }

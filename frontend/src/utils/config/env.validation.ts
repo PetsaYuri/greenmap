@@ -42,6 +42,9 @@ export const envValidationSchema = Joi.object({
     .pattern(/^\/\S+$/)
     .required(),
   NEXT_PUBLIC_API_CELLS_PAGE_SIZE: Joi.number().integer().positive().required(),
+  NEXT_PUBLIC_API_SCENARIO_CALCULATION_PATH: Joi.string()
+    .pattern(/^\/\S+$/)
+    .required(),
   NEXT_PUBLIC_MAP_ATTRIBUTION: Joi.string().required(),
   NEXT_PUBLIC_MAP_CENTER: Joi.string()
     .pattern(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/)
