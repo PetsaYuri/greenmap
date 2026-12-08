@@ -1,1 +1,0 @@
-export const SQUARE_METERS_PER_HECTARE = 10000

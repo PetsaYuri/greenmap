@@ -29,13 +29,13 @@ export function ScenarioCalculationControl({
       </button>
 
       {isBlocked && (
-        <p className="text-xs text-gray-600">
+        <p className="text-sm text-gray-600">
           {translate(ScenarioMessageKey.CALCULATE_BLOCKED)}
         </p>
       )}
 
       {calculation && (
-        <p role="status" className="text-xs text-gray-700">
+        <p role="status" className="text-sm text-gray-700">
           {translate(ScenarioMessageKey.CALCULATION_DONE, {
             count: calculation.cells.length,
           })}
@@ -43,7 +43,7 @@ export function ScenarioCalculationControl({
       )}
 
       {error !== null && (
-        <p role="alert" className="text-xs text-red-700">
+        <p role="alert" className="text-sm text-red-700">
           {errorDetails
             ? translate(ScenarioMessageKey.CALCULATION_REJECTED, {
                 details: errorDetails,

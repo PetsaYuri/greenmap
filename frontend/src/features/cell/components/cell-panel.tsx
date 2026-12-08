@@ -43,7 +43,7 @@ export function CellPanel({ cell, result, onClose }: CellPanelProps) {
             unit,
           })}
         </div>
-        <div className={`text-xs ${getChangeClassName(delta)}`}>
+        <div className={`text-sm ${getChangeClassName(delta)}`}>
           {error === null
             ? change
             : translate(CellMessageKey.CHANGE_WITH_ERROR, {
@@ -56,7 +56,7 @@ export function CellPanel({ cell, result, onClose }: CellPanelProps) {
   }
 
   return (
-    <section className="w-72 rounded bg-white p-3 text-sm text-gray-900 shadow">
+    <section className="w-80 rounded bg-white p-3 text-base text-gray-900 shadow">
       <header className="mb-2 flex items-start justify-between gap-2">
         <div>
           <div className="text-gray-600">
@@ -75,7 +75,7 @@ export function CellPanel({ cell, result, onClose }: CellPanelProps) {
       </header>
 
       {result && (
-        <p className="mb-2 rounded bg-orange-50 px-2 py-1 text-xs text-orange-800">
+        <p className="mb-2 rounded bg-orange-50 px-2 py-1 text-sm text-orange-800">
           {translate(CellMessageKey.FORECAST_HINT)}
         </p>
       )}

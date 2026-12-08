@@ -16,7 +16,7 @@ export function IndicatorLegend({ indicator, maxValue }: IndicatorLegendProps) {
   const messageKeys = CELL_INDICATOR_MESSAGE_KEYS[indicator]
 
   return (
-    <div className="text-sm text-gray-900">
+    <div className="text-base text-gray-900">
       <div className="mb-1 font-semibold">
         {translate(CellMessageKey.INDICATOR_TITLE, {
           name: translate(messageKeys.name),
@@ -27,14 +27,14 @@ export function IndicatorLegend({ indicator, maxValue }: IndicatorLegendProps) {
         {getIndicatorRanges(maxValue, indicator).map(([from, to], index) => (
           <li key={index} className="flex items-center gap-2">
             <span
-              className={`cell-swatch cell-swatch-class-${index} h-3 w-5 rounded-sm`}
+              className={`cell-swatch cell-swatch-class-${index} h-4 w-6 rounded-sm`}
             />
             {format.number(from, LEGEND_NUMBER_FORMAT)} –{' '}
             {format.number(to, LEGEND_NUMBER_FORMAT)}
           </li>
         ))}
         <li className="flex items-center gap-2">
-          <span className="cell-swatch cell-swatch-no-data h-3 w-5 rounded-sm" />
+          <span className="cell-swatch cell-swatch-no-data h-4 w-6 rounded-sm" />
           {translate(CellMessageKey.NO_DATA)}
         </li>
       </ul>

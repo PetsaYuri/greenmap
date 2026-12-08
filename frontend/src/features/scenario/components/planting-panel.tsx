@@ -26,7 +26,7 @@ export function PlantingPanel({
   )
 
   return (
-    <section className="flex max-h-full w-72 flex-col gap-2 rounded bg-white p-3 text-sm text-gray-900 shadow">
+    <section className="flex max-h-full w-80 flex-col gap-2 rounded bg-white p-3 text-base text-gray-900 shadow">
       <h2 className="font-semibold">{translate(ScenarioMessageKey.TITLE)}</h2>
 
       {plantings.length === 0 && (

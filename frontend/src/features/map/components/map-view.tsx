@@ -13,7 +13,9 @@ import { CellLayer } from '@/features/cell/components/cell-layer'
 import { CellPanel } from '@/features/cell/components/cell-panel'
 import { IndicatorLegend } from '@/features/cell/components/indicator-legend'
 import { IndicatorSwitcher } from '@/features/cell/components/indicator-switcher'
+import { IndicatorViewModeSwitch } from '@/features/cell/components/indicator-view-mode-switch'
 import { CellIndicator } from '@/features/cell/enums/cell-indicator.enum'
+import { IndicatorViewMode } from '@/features/cell/enums/indicator-view-mode.enum'
 import { getIndicatorMaxValue } from '@/features/cell/utils/get-indicator-max-value'
 import { getCities } from '@/features/city/api/get-cities'
 import { getCity } from '@/features/city/api/get-city'
@@ -55,6 +57,7 @@ export function MapView() {
     [],
   )
   const [indicator, setIndicator] = useState(CellIndicator.GREENING_SHARE)
+  const [viewMode, setViewMode] = useState(IndicatorViewMode.FORECAST)
   const [selectedCellId, setSelectedCellId] = useState<number | null>(null)
   const [plantings, setPlantings] = useState<ScenarioPlantingDraft[]>([])
   const [selectedPlantingId, setSelectedPlantingId] = useState<string | null>(
@@ -135,8 +138,8 @@ export function MapView() {
     [cells, selectedCellId],
   )
 
-  const affectedCellIds = useMemo(
-    () => new Set(calculation?.cells.map(({ id }) => id)),
+  const cellResults = useMemo(
+    () => new Map(calculation?.cells.map((result) => [result.id, result])),
     [calculation],
   )
 
@@ -212,7 +215,8 @@ export function MapView() {
           indicator={indicator}
           maxValue={indicatorMaxValue}
           selectedCellId={selectedCellId}
-          affectedCellIds={affectedCellIds}
+          cellResults={cellResults}
+          viewMode={viewMode}
         />
         {!isDrawingModeOn && (
           <CellClickHandler cells={cells} onCellSelect={setSelectedCellId} />
@@ -237,7 +241,7 @@ export function MapView() {
       </MapContainer>
 
       {city && (
-        <div className="absolute left-14 top-3 z-[1000] flex max-h-[calc(100%-20rem)]">
+        <div className="absolute left-14 top-3 z-[1000] flex max-h-[calc(100%-26rem)]">
           <PlantingPanel
             plantings={plantings}
             plantableGeometries={plantableGeometries}
@@ -262,11 +266,17 @@ export function MapView() {
       )}
 
       {cells.length > 0 && (
-        <div className="absolute bottom-6 left-4 z-[1000] flex w-56 flex-col gap-3 rounded bg-white p-3 shadow">
+        <div className="absolute bottom-6 left-4 z-[1000] flex w-64 flex-col gap-3 rounded bg-white p-3 shadow">
           <IndicatorSwitcher
             indicator={indicator}
             onIndicatorChange={setIndicator}
           />
+          {calculation && (
+            <IndicatorViewModeSwitch
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
+            />
+          )}
           <IndicatorLegend indicator={indicator} maxValue={indicatorMaxValue} />
         </div>
       )}

@@ -48,7 +48,10 @@
     "close": "Close",
     "forecast_hint": "Current value → forecast for the calculated plantings, change ± error",
     "forecast_value": "{current} → {forecast} {unit}",
-    "change_with_error": "{change} ± {error}"
+    "change_with_error": "{change} ± {error}",
+    "view_mode_label": "Show values",
+    "view_mode_current": "Current",
+    "view_mode_forecast": "Forecast"
   },
   "scenario": {
     "title": "New plantings",
@@ -56,7 +59,6 @@
     "planting_title": "Planting {number}",
     "area_label": "Plantable area",
     "area_square_meters": "{value, number} m²",
-    "area_hectares": "{value, number} ha",
     "drawn_area": "Drawn {area}, without buildings, roads, railways, water and parking",
     "no_plantable_area": "The planting lies entirely on buildings, roads, railways, water or parking. Draw it on free land.",
     "type_label": "Type",

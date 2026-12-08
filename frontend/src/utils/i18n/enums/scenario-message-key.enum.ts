@@ -4,7 +4,6 @@ export enum ScenarioMessageKey {
   PLANTING_TITLE = 'planting_title',
   AREA_LABEL = 'area_label',
   AREA_SQUARE_METERS = 'area_square_meters',
-  AREA_HECTARES = 'area_hectares',
   DRAWN_AREA = 'drawn_area',
   NO_PLANTABLE_AREA = 'no_plantable_area',
   TYPE_LABEL = 'type_label',

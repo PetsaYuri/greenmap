@@ -14,7 +14,7 @@ export function IndicatorSwitcher({
   const translate = useTranslations(TranslationNamespace.CELL)
 
   return (
-    <label className="flex flex-col gap-1 text-sm text-gray-900">
+    <label className="flex flex-col gap-1 text-base text-gray-900">
       <span className="font-semibold">
         {translate(CellMessageKey.INDICATOR_LABEL)}
       </span>
