@@ -27,6 +27,7 @@ import { GreenAreaLayer } from '@/features/green-area/components/green-area-laye
 import { PlantableAreaLayer } from '@/features/scenario/components/plantable-area-layer'
 import { PlantingDrawControl } from '@/features/scenario/components/planting-draw-control'
 import { PlantingPanel } from '@/features/scenario/components/planting-panel'
+import { ScenarioResultsPanel } from '@/features/scenario/components/scenario-results-panel'
 import { useScenarioCalculation } from '@/features/scenario/hooks/use-scenario-calculation'
 import type { ScenarioPlantingDraft } from '@/features/scenario/interfaces/scenario-planting-draft.interface'
 import { findOverlappingPlantingIds } from '@/features/scenario/utils/find-overlapping-planting-ids'
@@ -59,6 +60,7 @@ export function MapView() {
   const [indicator, setIndicator] = useState(CellIndicator.GREENING_SHARE)
   const [viewMode, setViewMode] = useState(IndicatorViewMode.FORECAST)
   const [selectedCellId, setSelectedCellId] = useState<number | null>(null)
+  const [areResultsCollapsed, setAreResultsCollapsed] = useState(false)
   const [plantings, setPlantings] = useState<ScenarioPlantingDraft[]>([])
   const [selectedPlantingId, setSelectedPlantingId] = useState<string | null>(
     null,
@@ -281,6 +283,21 @@ export function MapView() {
             cell={selectedCell}
             result={selectedCellResult}
             onClose={() => setSelectedCellId(null)}
+          />
+        </div>
+      )}
+
+      {calculation && (
+        <div className="pointer-events-none absolute bottom-6 left-[24.5rem] right-[22rem] top-1/2 z-[1000] flex items-end justify-center">
+          <ScenarioResultsPanel
+            calculation={calculation}
+            indicator={indicator}
+            selectedCellId={selectedCellId}
+            isCollapsed={areResultsCollapsed}
+            onCellSelect={setSelectedCellId}
+            onCollapseToggle={() =>
+              setAreResultsCollapsed((current) => !current)
+            }
           />
         </div>
       )}
