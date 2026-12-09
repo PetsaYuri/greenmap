@@ -5,6 +5,8 @@ import type { ScenarioPlantingDraft } from '../../interfaces/scenario-planting-d
 export interface PlantingItemProps {
   planting: ScenarioPlantingDraft
   plantableGeometry: Feature<Polygon | MultiPolygon> | null
+  plantableAreaSquareMeters: number | null
+  isAreaPending: boolean
   number: number
   isSelected: boolean
   isOverlapping: boolean

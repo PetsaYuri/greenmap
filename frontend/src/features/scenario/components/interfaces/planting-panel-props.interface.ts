@@ -6,6 +6,7 @@ import type { ScenarioPlantingDraft } from '../../interfaces/scenario-planting-d
 export interface PlantingPanelProps {
   plantings: ScenarioPlantingDraft[]
   plantableGeometries: Map<string, Feature<Polygon | MultiPolygon> | null>
+  plantingAreas: Map<string, number>
   selectedPlantingId: string | null
   overlappingPlantingIds: Set<string>
   calculationState: ScenarioCalculationState
