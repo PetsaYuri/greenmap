@@ -2,5 +2,5 @@ import type { ScenarioCalculationState } from '../../interfaces/scenario-calcula
 
 export interface ScenarioCalculationControlProps {
   calculationState: ScenarioCalculationState
-  isBlocked: boolean
+  excludedNumbers: number[]
 }

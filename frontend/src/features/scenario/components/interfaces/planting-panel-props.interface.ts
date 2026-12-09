@@ -9,6 +9,7 @@ export interface PlantingPanelProps {
   selectedPlantingId: string | null
   overlappingPlantingIds: Set<string>
   calculationState: ScenarioCalculationState
+  invalidPlantingIds: Set<string>
   onPlantingSelect: (id: string | null) => void
   onPlantingUpdate: (id: string, changes: Partial<ScenarioPlanting>) => void
   onPlantingRemove: (id: string) => void

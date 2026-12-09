@@ -13,6 +13,7 @@ export function PlantingPanel({
   selectedPlantingId,
   overlappingPlantingIds,
   calculationState,
+  invalidPlantingIds,
   onPlantingSelect,
   onPlantingUpdate,
   onPlantingRemove,
@@ -21,9 +22,9 @@ export function PlantingPanel({
   const overlappingNumbers = plantings
     .map(({ id }, index) => (overlappingPlantingIds.has(id) ? index + 1 : null))
     .filter((number) => number !== null)
-  const hasPlantingWithoutPlantableArea = plantings.some(
-    ({ id }) => !plantableGeometries.get(id),
-  )
+  const excludedNumbers = plantings
+    .map(({ id }, index) => (invalidPlantingIds.has(id) ? index + 1 : null))
+    .filter((number) => number !== null)
 
   return (
     <section className="flex max-h-full w-80 flex-col gap-2 rounded bg-white p-3 text-base text-gray-900 shadow">
@@ -68,9 +69,7 @@ export function PlantingPanel({
       {plantings.length > 0 && (
         <ScenarioCalculationControl
           calculationState={calculationState}
-          isBlocked={
-            overlappingNumbers.length > 0 || hasPlantingWithoutPlantableArea
-          }
+          excludedNumbers={excludedNumbers}
         />
       )}
     </section>

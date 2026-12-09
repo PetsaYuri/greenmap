@@ -70,11 +70,11 @@
     "age_mature": "Mature",
     "remove": "Remove",
     "overlap_warning": "Plantings {numbers} overlap. Edit them so that they do not overlap.",
-    "calculate": "Calculate",
     "calculating": "Calculating…",
-    "calculate_blocked": "Fix the plantings marked in red to calculate.",
+    "excluded_plantings": "{count, plural, one {Planting {numbers} is not included in the forecast until it is fixed.} other {Plantings {numbers} are not included in the forecast until they are fixed.}}",
     "calculation_done": "{count, plural, one {# cell is affected} other {# cells are affected}}. Select a cell to see its forecast.",
     "calculation_rejected": "The plantings were rejected: {details}",
-    "calculation_failed": "The calculation failed. Try again later."
+    "calculation_failed": "The calculation failed.",
+    "retry": "Try again"
   }
 }

@@ -7,50 +7,64 @@ import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.e
 import type { ScenarioCalculationControlProps } from './interfaces/scenario-calculation-control-props.interface'
 
 export function ScenarioCalculationControl({
-  calculationState: { calculation, error, isCalculating, calculate },
-  isBlocked,
+  calculationState: { calculation, error, isCalculating, retry },
+  excludedNumbers,
 }: ScenarioCalculationControlProps) {
   const translate = useTranslations(TranslationNamespace.SCENARIO)
   const errorDetails = error instanceof ApiResponseError ? error.details : null
 
-  return (
-    <div className="flex flex-col gap-1">
-      <button
-        type="button"
-        onClick={calculate}
-        disabled={isBlocked || isCalculating}
-        className="rounded bg-green-700 px-3 py-1.5 font-medium text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-600"
-      >
-        {translate(
-          isCalculating
-            ? ScenarioMessageKey.CALCULATING
-            : ScenarioMessageKey.CALCULATE,
-        )}
-      </button>
-
-      {isBlocked && (
-        <p className="text-sm text-gray-600">
-          {translate(ScenarioMessageKey.CALCULATE_BLOCKED)}
+  const renderStatus = () => {
+    if (isCalculating) {
+      return (
+        <p role="status" className="text-sm text-gray-700">
+          {translate(ScenarioMessageKey.CALCULATING)}
         </p>
-      )}
+      )
+    }
 
-      {calculation && (
+    if (error !== null) {
+      return (
+        <p role="alert" className="text-sm text-red-700">
+          {errorDetails ? (
+            translate(ScenarioMessageKey.CALCULATION_REJECTED, {
+              details: errorDetails,
+            })
+          ) : (
+            <>
+              {translate(ScenarioMessageKey.CALCULATION_FAILED)}{' '}
+              <button type="button" onClick={retry} className="underline">
+                {translate(ScenarioMessageKey.RETRY)}
+              </button>
+            </>
+          )}
+        </p>
+      )
+    }
+
+    if (calculation) {
+      return (
         <p role="status" className="text-sm text-gray-700">
           {translate(ScenarioMessageKey.CALCULATION_DONE, {
             count: calculation.cells.length,
           })}
         </p>
-      )}
+      )
+    }
 
-      {error !== null && (
-        <p role="alert" className="text-sm text-red-700">
-          {errorDetails
-            ? translate(ScenarioMessageKey.CALCULATION_REJECTED, {
-                details: errorDetails,
-              })
-            : translate(ScenarioMessageKey.CALCULATION_FAILED)}
+    return null
+  }
+
+  return (
+    <div className="flex flex-col gap-1">
+      {excludedNumbers.length > 0 && (
+        <p className="text-sm text-gray-600">
+          {translate(ScenarioMessageKey.EXCLUDED_PLANTINGS, {
+            count: excludedNumbers.length,
+            numbers: excludedNumbers.join(', '),
+          })}
         </p>
       )}
+      {renderStatus()}
     </div>
   )
 }
