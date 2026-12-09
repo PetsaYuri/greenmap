@@ -10,6 +10,45 @@ export class ScenarioCellResultDto {
   @ApiProperty({ name: 'inspire_code', type: String, example: '1kmN2909E5222' })
   inspireCode: string
 
+  @Expose({ name: 'new_green_area_square_meters', toPlainOnly: true })
+  @ApiProperty({
+    name: 'new_green_area_square_meters',
+    type: Number,
+    description:
+      'New green area ΔG: the part of the plantings on free land, m²',
+    example: 5200,
+  })
+  newGreenAreaSquareMeters: number
+
+  @Expose({ name: 'replaced_green_area_square_meters', toPlainOnly: true })
+  @ApiProperty({
+    name: 'replaced_green_area_square_meters',
+    type: Number,
+    description:
+      'The part of the plantings over existing green areas, which adds no green area, m²',
+    example: 800,
+  })
+  replacedGreenAreaSquareMeters: number
+
+  @Expose({ name: 'crown_on_free_land_square_meters', toPlainOnly: true })
+  @ApiProperty({
+    name: 'crown_on_free_land_square_meters',
+    type: Number,
+    description: 'Crown area added on free land, m²',
+    example: 2600,
+  })
+  crownOnFreeLandSquareMeters: number
+
+  @Expose({ name: 'crown_on_replaced_land_square_meters', toPlainOnly: true })
+  @ApiProperty({
+    name: 'crown_on_replaced_land_square_meters',
+    type: Number,
+    description:
+      'Crown area added over existing green areas (only where the new crown share is higher), m²',
+    example: 120,
+  })
+  crownOnReplacedLandSquareMeters: number
+
   @Expose({ name: 'greening_share', toPlainOnly: true })
   @Type(() => IndicatorChangeDto)
   @ApiProperty({

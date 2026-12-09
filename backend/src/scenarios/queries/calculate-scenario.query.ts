@@ -105,6 +105,9 @@ export const CALCULATE_SCENARIO_QUERY = `
       planting_part.cell_id,
       sum(
         ST_Area(ST_Intersection(planting_part.geometry, green_flat.area_boundary_m))
+      ) AS area,
+      sum(
+        ST_Area(ST_Intersection(planting_part.geometry, green_flat.area_boundary_m))
           * GREATEST(
             0,
             planting_part.effective_crown_share - green_flat.effective_crown_share
@@ -133,6 +136,9 @@ export const CALCULATE_SCENARIO_QUERY = `
       affected.inspire_code,
       affected.area_square_meters,
       COALESCE(free_part.area, 0) AS green_area_delta,
+      COALESCE(replaced_part.area, 0) AS replaced_area,
+      COALESCE(free_part.crown_area, 0) AS crown_on_free_land,
+      COALESCE(replaced_part.crown_area, 0) AS crown_on_replaced_land,
       COALESCE(free_part.crown_area, 0) + COALESCE(replaced_part.crown_area, 0)
         AS crown_area_delta,
       COALESCE(new_access.buildings, 0) AS buildings_gaining_access
@@ -146,6 +152,9 @@ export const CALCULATE_SCENARIO_QUERY = `
     cell_change.inspire_code AS "inspireCode",
     cell_change.area_square_meters AS "areaSquareMeters",
     cell_change.green_area_delta AS "greenAreaDelta",
+    cell_change.replaced_area AS "replacedArea",
+    cell_change.crown_on_free_land AS "crownOnFreeLand",
+    cell_change.crown_on_replaced_land AS "crownOnReplacedLand",
     cell_change.crown_area_delta AS "crownAreaDelta",
     cell_change.buildings_gaining_access AS "buildingsGainingAccess",
     cell_indicator.greening_share AS "greeningShare",
