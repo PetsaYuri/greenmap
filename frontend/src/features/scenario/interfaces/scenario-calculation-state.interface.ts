@@ -4,5 +4,5 @@ export interface ScenarioCalculationState {
   calculation: ScenarioCalculation | null
   error: unknown
   isCalculating: boolean
-  calculate: () => void
+  retry: () => void
 }

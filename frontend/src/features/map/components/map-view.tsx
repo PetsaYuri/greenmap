@@ -66,8 +66,6 @@ export function MapView() {
   const [isDrawingModeOn, setIsDrawingModeOn] = useState(false)
   const [isCityMissing, setIsCityMissing] = useState(false)
   const [loadError, setLoadError] = useState<unknown>(null)
-  const calculationState = useScenarioCalculation(plantings)
-  const { calculation } = calculationState
 
   useEffect(() => {
     let isCancelled = false
@@ -138,16 +136,6 @@ export function MapView() {
     [cells, selectedCellId],
   )
 
-  const cellResults = useMemo(
-    () => new Map(calculation?.cells.map((result) => [result.id, result])),
-    [calculation],
-  )
-
-  const selectedCellResult = useMemo(
-    () => calculation?.cells.find(({ id }) => id === selectedCellId) ?? null,
-    [calculation, selectedCellId],
-  )
-
   const overlappingPlantingIds = useMemo(
     () => findOverlappingPlantingIds(plantings),
     [plantings],
@@ -167,6 +155,37 @@ export function MapView() {
         ]),
       ),
     [plantings, unplantableAreas],
+  )
+
+  const invalidPlantingIds = useMemo(
+    () =>
+      new Set(
+        plantings
+          .filter(
+            ({ id }) =>
+              overlappingPlantingIds.has(id) || !plantableGeometries.get(id),
+          )
+          .map(({ id }) => id),
+      ),
+    [plantings, overlappingPlantingIds, plantableGeometries],
+  )
+
+  const calculablePlantings = useMemo(
+    () => plantings.filter(({ id }) => !invalidPlantingIds.has(id)),
+    [plantings, invalidPlantingIds],
+  )
+
+  const calculationState = useScenarioCalculation(calculablePlantings)
+  const { calculation } = calculationState
+
+  const cellResults = useMemo(
+    () => new Map(calculation?.cells.map((result) => [result.id, result])),
+    [calculation],
+  )
+
+  const selectedCellResult = useMemo(
+    () => calculation?.cells.find(({ id }) => id === selectedCellId) ?? null,
+    [calculation, selectedCellId],
   )
 
   const addPlanting = (id: string, geometry: Polygon) => {
@@ -248,6 +267,7 @@ export function MapView() {
             selectedPlantingId={selectedPlantingId}
             overlappingPlantingIds={overlappingPlantingIds}
             calculationState={calculationState}
+            invalidPlantingIds={invalidPlantingIds}
             onPlantingSelect={setSelectedPlantingId}
             onPlantingUpdate={updatePlanting}
             onPlantingRemove={removePlanting}
