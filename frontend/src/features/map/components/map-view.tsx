@@ -180,6 +180,17 @@ export function MapView() {
   const calculationState = useScenarioCalculation(calculablePlantings)
   const { calculation } = calculationState
 
+  const plantingAreas = useMemo(
+    () =>
+      new Map(
+        calculation?.plantings.map((plantingArea, index) => [
+          calculablePlantings[index].id,
+          plantingArea.plantable_area_square_meters,
+        ]),
+      ),
+    [calculation, calculablePlantings],
+  )
+
   const cellResults = useMemo(
     () => new Map(calculation?.cells.map((result) => [result.id, result])),
     [calculation],
@@ -266,6 +277,7 @@ export function MapView() {
           <PlantingPanel
             plantings={plantings}
             plantableGeometries={plantableGeometries}
+            plantingAreas={plantingAreas}
             selectedPlantingId={selectedPlantingId}
             overlappingPlantingIds={overlappingPlantingIds}
             calculationState={calculationState}

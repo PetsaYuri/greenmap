@@ -12,6 +12,7 @@ import { IndicatorPrecisionDto } from './dto/indicator-precision.dto.js'
 import { ScenarioCalculationDto } from './dto/scenario-calculation.dto.js'
 import { ScenarioCellResultDto } from './dto/scenario-cell-result.dto.js'
 import { ScenarioEfficiencyDto } from './dto/scenario-efficiency.dto.js'
+import { ScenarioPlantingAreaDto } from './dto/scenario-planting-area.dto.js'
 import { ScenarioPlantingDto } from './dto/scenario-planting.dto.js'
 import { ScenarioPrecisionDto } from './dto/scenario-precision.dto.js'
 import { ScenarioSummaryDto } from './dto/scenario-summary.dto.js'
@@ -81,11 +82,21 @@ export class ScenariosMapper {
   toCalculationDto(
     baselineVersionId: number,
     rows: ScenarioCellRow[],
-    plantingArea: number,
+    plantableAreas: number[],
     uncertainties: IndicatorUncertainties,
   ): ScenarioCalculationDto {
+    const plantingArea = plantableAreas.reduce(
+      (total, plantableArea) => total + plantableArea,
+      0,
+    )
+
     return plainToInstance(ScenarioCalculationDto, {
       baselineVersionId,
+      plantings: plantableAreas.map((plantableArea) =>
+        plainToInstance(ScenarioPlantingAreaDto, {
+          plantableAreaSquareMeters: Math.round(plantableArea),
+        }),
+      ),
       cells: rows.map((row) => this.toCellResultDto(row, uncertainties)),
       summary: this.toSummaryDto(rows, plantingArea, uncertainties),
     })

@@ -10,6 +10,7 @@ import { ScenarioCalculationControl } from './scenario-calculation-control'
 export function PlantingPanel({
   plantings,
   plantableGeometries,
+  plantingAreas,
   selectedPlantingId,
   overlappingPlantingIds,
   calculationState,
@@ -51,6 +52,11 @@ export function PlantingPanel({
               key={planting.id}
               planting={planting}
               plantableGeometry={plantableGeometries.get(planting.id) ?? null}
+              plantableAreaSquareMeters={plantingAreas.get(planting.id) ?? null}
+              isAreaPending={
+                calculationState.isCalculating &&
+                !invalidPlantingIds.has(planting.id)
+              }
               number={index + 1}
               isSelected={planting.id === selectedPlantingId}
               isOverlapping={overlappingPlantingIds.has(planting.id)}

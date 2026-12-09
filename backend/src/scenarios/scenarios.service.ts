@@ -43,7 +43,7 @@ export class ScenariosService {
       throw new ConflictException('Compute the baseline indicators first')
     }
 
-    const plantingArea = await this.checkPlantings(
+    const plantableAreas = await this.checkPlantings(
       plantings.map(({ geometry }) => geometry),
       cityId,
     )
@@ -78,7 +78,7 @@ export class ScenariosService {
     return this.scenariosMapper.toCalculationDto(
       id,
       rows,
-      plantingArea,
+      plantableAreas,
       this.scenariosMapper.toUncertainties(plantings, paramsSnapshot, ranges),
     )
   }
@@ -86,7 +86,7 @@ export class ScenariosService {
   private async checkPlantings(
     geometries: unknown[],
     cityId: number,
-  ): Promise<number> {
+  ): Promise<number[]> {
     const checkedPlantings: CheckedPlanting[] =
       await this.baselineVersionRepository.query(VALIDATE_PLANTINGS_QUERY, [
         JSON.stringify(geometries),
@@ -129,9 +129,6 @@ export class ScenariosService {
       }
     }
 
-    return checkedPlantings.reduce(
-      (total, { plantableArea }) => total + plantableArea,
-      0,
-    )
+    return checkedPlantings.map(({ plantableArea }) => plantableArea)
   }
 }

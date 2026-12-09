@@ -15,6 +15,8 @@ import type { PlantingItemProps } from './interfaces/planting-item-props.interfa
 export function PlantingItem({
   planting,
   plantableGeometry,
+  plantableAreaSquareMeters,
+  isAreaPending,
   number,
   isSelected,
   isOverlapping,
@@ -25,17 +27,25 @@ export function PlantingItem({
   const translate = useTranslations(TranslationNamespace.SCENARIO)
   const translateGreenArea = useTranslations(TranslationNamespace.GREEN_AREA)
   const drawnAreaSquareMeters = area(planting.geometry)
-  const plantableAreaSquareMeters = plantableGeometry
+  const estimatedPlantableAreaSquareMeters = plantableGeometry
     ? area(plantableGeometry)
     : 0
   const areBuildingsExcluded =
-    drawnAreaSquareMeters - plantableAreaSquareMeters >=
+    drawnAreaSquareMeters - estimatedPlantableAreaSquareMeters >=
     MIN_EXCLUDED_AREA_SQUARE_METERS
 
   const formatArea = (squareMeters: number) =>
     translate(ScenarioMessageKey.AREA_SQUARE_METERS, {
       value: Math.round(squareMeters),
     })
+
+  const formatPlantableArea = () => {
+    if (plantableAreaSquareMeters !== null) {
+      return formatArea(plantableAreaSquareMeters)
+    }
+
+    return isAreaPending ? '…' : '—'
+  }
 
   return (
     <li
@@ -65,9 +75,7 @@ export function PlantingItem({
             <span className="text-gray-600">
               {translate(ScenarioMessageKey.AREA_LABEL)}
             </span>
-            <span className="font-medium">
-              {formatArea(plantableAreaSquareMeters)}
-            </span>
+            <span className="font-medium">{formatPlantableArea()}</span>
           </div>
           {areBuildingsExcluded && (
             <span className="text-sm text-gray-500">
