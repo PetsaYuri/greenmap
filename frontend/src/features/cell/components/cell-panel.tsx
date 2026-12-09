@@ -8,6 +8,7 @@ import { CellMessageKey } from '@/utils/i18n/enums/cell-message-key.enum'
 import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.enum'
 import { CELL_INDICATOR_MESSAGE_KEYS } from '../constants/cell-indicator-message-keys'
 import { CellIndicator } from '../enums/cell-indicator.enum'
+import { getChangeClassName } from '../utils/get-change-class-name'
 import type { CellPanelProps } from './interfaces/cell-panel-props.interface'
 
 export function CellPanel({ cell, result, onClose }: CellPanelProps) {
@@ -20,9 +21,6 @@ export function CellPanel({ cell, result, onClose }: CellPanelProps) {
       value: format.number(value),
       unit: translate(CellMessageKey.UNIT_SQUARE_METERS),
     })
-
-  const getChangeClassName = (delta: number) =>
-    delta > 0 ? 'text-green-700' : delta < 0 ? 'text-red-700' : 'text-gray-600'
 
   const renderForecast = (
     { current, forecast, delta, error }: IndicatorChange,
