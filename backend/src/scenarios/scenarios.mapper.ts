@@ -98,6 +98,10 @@ export class ScenariosMapper {
     return plainToInstance(ScenarioCellResultDto, {
       id: row.cellId,
       inspireCode: row.inspireCode,
+      newGreenAreaSquareMeters: Math.round(row.greenAreaDelta),
+      replacedGreenAreaSquareMeters: Math.round(row.replacedArea),
+      crownOnFreeLandSquareMeters: Math.round(row.crownOnFreeLand),
+      crownOnReplacedLandSquareMeters: Math.round(row.crownOnReplacedLand),
       greeningShare: this.toIndicatorChange(
         row.greeningShare,
         row.greeningShareDelta,
