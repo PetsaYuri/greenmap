@@ -43,4 +43,12 @@ export const envValidationSchema = Joi.object({
     .max(Joi.ref('PASSWORD_MAX_LENGTH'))
     .required(),
   SCENARIO_NAME_MAX_LENGTH: Joi.number().integer().positive().required(),
+  AIR_QUALITY_STATIONS_URL: Joi.string().uri().required(),
+  AIR_QUALITY_CITY: Joi.string().required(),
+  AIR_QUALITY_COLLECTION_INTERVAL_SECONDS: Joi.number()
+    .integer()
+    .positive()
+    .required(),
+  AIR_QUALITY_REQUEST_TIMEOUT_MS: Joi.number().integer().positive().required(),
+  AIR_QUALITY_MAX_CONCENTRATION: Joi.number().positive().required(),
 })
