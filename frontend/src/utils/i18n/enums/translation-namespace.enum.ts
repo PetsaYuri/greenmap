@@ -1,5 +1,6 @@
 export enum TranslationNamespace {
   APP = 'app',
+  AUTH = 'auth',
   CELL = 'cell',
   ERRORS = 'errors',
   GREEN_AREA = 'green_area',

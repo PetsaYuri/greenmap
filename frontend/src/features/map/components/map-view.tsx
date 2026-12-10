@@ -236,6 +236,7 @@ export function MapView() {
       <MapContainer
         center={MAP_CENTER}
         zoom={MAP_ZOOM}
+        pmIgnore={false}
         className="h-full w-full bg-zinc-100"
       >
         {city && <CityBoundaryLayer city={city} />}

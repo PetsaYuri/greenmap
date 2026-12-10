@@ -35,5 +35,9 @@ export async function sendRequest<T>(
     )
   }
 
+  if (response.status === HTTP_STATUS.NO_CONTENT) {
+    return { data: undefined as T, pagination: null }
+  }
+
   return (await response.json()) as AppResponseBody<T>
 }
