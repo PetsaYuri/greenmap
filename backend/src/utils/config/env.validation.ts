@@ -37,4 +37,9 @@ export const envValidationSchema = Joi.object({
     .integer()
     .min(Joi.ref('PASSWORD_MIN_LENGTH'))
     .required(),
+  ADMIN_EMAIL: Joi.string().email().required(),
+  ADMIN_PASSWORD: Joi.string()
+    .min(Joi.ref('PASSWORD_MIN_LENGTH'))
+    .max(Joi.ref('PASSWORD_MAX_LENGTH'))
+    .required(),
 })

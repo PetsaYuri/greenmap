@@ -1,26 +1,35 @@
 import {
   ConflictException,
   Injectable,
+  Logger,
   UnauthorizedException,
+  type OnApplicationBootstrap,
 } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { InjectRepository } from '@nestjs/typeorm'
 import { hash, verify } from 'argon2'
 import { createHash, randomUUID } from 'node:crypto'
 import { MoreThan, Repository } from 'typeorm'
+import { UserRole } from '../shared/enums/user-role.js'
 import { MILLISECONDS_PER_SECOND } from '../utils/constants/milliseconds-per-second.js'
 import { UserDto } from './dto/user.dto.js'
 import { UserEntity } from './user.entity.js'
 import { UsersMapper } from './users.mapper.js'
 
 @Injectable()
-export class UsersService {
+export class UsersService implements OnApplicationBootstrap {
+  private readonly logger = new Logger(UsersService.name)
+
   constructor(
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
     private readonly usersMapper: UsersMapper,
     private readonly configService: ConfigService,
   ) {}
+
+  async onApplicationBootstrap(): Promise<void> {
+    await this.createAdminAccountIfMissing()
+  }
 
   async getProfile(id: number): Promise<UserDto> {
     const user = await this.userRepository.findOneBy({ id })
@@ -41,7 +50,11 @@ export class UsersService {
     return user && (await verify(user.password, password)) ? user : null
   }
 
-  async create(email: string, password: string): Promise<UserEntity> {
+  async create(
+    email: string,
+    password: string,
+    role: UserRole = UserRole.USER,
+  ): Promise<UserEntity> {
     if (await this.findByEmail(email)) {
       throw new ConflictException('A user with this email already exists')
     }
@@ -49,6 +62,7 @@ export class UsersService {
     const user = this.userRepository.create({
       email,
       password: await hash(password),
+      role,
       refreshToken: this.hashRefreshToken(randomUUID()),
       refreshTokenExpiresAt: new Date(),
     })
@@ -84,6 +98,27 @@ export class UsersService {
       { refreshToken: this.hashRefreshToken(refreshToken) },
       { refreshTokenExpiresAt: new Date() },
     )
+  }
+
+  private async createAdminAccountIfMissing(): Promise<void> {
+    if (await this.userRepository.existsBy({ role: UserRole.ADMIN })) {
+      return
+    }
+
+    const email = this.configService.get<string>('ADMIN_EMAIL')!.toLowerCase()
+    if (await this.findByEmail(email)) {
+      throw new Error(
+        'Cannot create the admin account: a regular user already has the ADMIN_EMAIL',
+      )
+    }
+
+    await this.create(
+      email,
+      this.configService.get<string>('ADMIN_PASSWORD')!,
+      UserRole.ADMIN,
+    )
+
+    this.logger.log('The admin account was created')
   }
 
   private findByEmail(email: string): Promise<UserEntity | null> {

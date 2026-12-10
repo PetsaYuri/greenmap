@@ -16,6 +16,7 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger'
+import { AdminOnly } from '../auth/decorators/admin-only.decorator.js'
 import { ApiAppResponse } from '../utils/response/api-app-response.decorator.js'
 import { AppResponse } from '../utils/response/app-response.js'
 import { BuildingsService } from './buildings.service.js'
@@ -51,6 +52,7 @@ export class BuildingsController {
   }
 
   @Post('import')
+  @AdminOnly()
   @ApiOperation({ summary: 'Import buildings from the GeoJSON file' })
   @ApiAppResponse(BuildingImportDto, {
     status: HttpStatus.CREATED,

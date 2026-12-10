@@ -16,6 +16,7 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger'
+import { AdminOnly } from '../auth/decorators/admin-only.decorator.js'
 import { ApiAppResponse } from '../utils/response/api-app-response.decorator.js'
 import { AppResponse } from '../utils/response/app-response.js'
 import { ContextObjectsService } from './context-objects.service.js'
@@ -57,6 +58,7 @@ export class ContextObjectsController {
   }
 
   @Post('import')
+  @AdminOnly()
   @ApiOperation({
     summary: 'Import roads, railways, water, parking and other areas',
   })
