@@ -3,7 +3,7 @@ import { AuthMode } from '@/features/auth/enums/auth-mode.enum'
 
 export default function RegistrationPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-zinc-100 p-4">
+    <main className="flex min-h-full items-center justify-center bg-zinc-100 p-4">
       <AuthForm mode={AuthMode.REGISTRATION} />
     </main>
   )

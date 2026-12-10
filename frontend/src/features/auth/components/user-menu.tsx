@@ -19,7 +19,7 @@ export function UserMenu() {
     return (
       <Link
         href={PAGE_PATHS.LOGIN}
-        className="rounded border border-gray-300 bg-white px-2 py-1 text-sm text-gray-900 shadow"
+        className="rounded border border-gray-300 px-2 py-1 text-sm hover:bg-gray-100"
       >
         {translate(AuthMessageKey.LOG_IN)}
       </Link>
@@ -27,7 +27,7 @@ export function UserMenu() {
   }
 
   return (
-    <div className="flex items-center gap-3 rounded border border-gray-300 bg-white px-2 py-1 text-sm text-gray-900 shadow">
+    <div className="flex items-center gap-3 text-sm">
       <span>{user.email}</span>
       <button type="button" onClick={logOutCurrentUser} className="underline">
         {translate(AuthMessageKey.LOG_OUT)}
