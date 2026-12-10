@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
 import { TypeOrmModule } from '@nestjs/typeorm'
 import { CitiesModule } from '../cities/cities.module.js'
+import { ModelParamsModule } from '../model-params/model-params.module.js'
 import { AirMeasurementEntity } from './air-measurement.entity.js'
 import { AirQualityController } from './air-quality.controller.js'
 import { AirQualityMapper } from './air-quality.mapper.js'
@@ -13,6 +14,7 @@ import { LunAirClient } from './lun-air.client.js'
   imports: [
     TypeOrmModule.forFeature([AirStationEntity, AirMeasurementEntity]),
     CitiesModule,
+    ModelParamsModule,
   ],
   controllers: [AirQualityController],
   providers: [

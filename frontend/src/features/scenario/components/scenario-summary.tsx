@@ -113,7 +113,11 @@ export function ScenarioSummary({ summary }: ScenarioSummaryProps) {
                 })}
               </td>
               <td className="py-1 pl-3 text-right">
-                <PrecisionBadge precision={summary.precision[indicator]} />
+                {summary.efficiency[indicator] === 0 ? (
+                  '—'
+                ) : (
+                  <PrecisionBadge precision={summary.precision[indicator]} />
+                )}
               </td>
             </tr>
           ))}

@@ -51,4 +51,8 @@ export const envValidationSchema = Joi.object({
     .required(),
   AIR_QUALITY_REQUEST_TIMEOUT_MS: Joi.number().integer().positive().required(),
   AIR_QUALITY_MAX_CONCENTRATION: Joi.number().positive().required(),
+  AIR_QUALITY_WHO_PM25_DAY: Joi.number().positive().required(),
+  AIR_QUALITY_WHO_PM25_YEAR: Joi.number().positive().required(),
+  AIR_QUALITY_WHO_PM10_DAY: Joi.number().positive().required(),
+  AIR_QUALITY_WHO_PM10_YEAR: Joi.number().positive().required(),
 })
