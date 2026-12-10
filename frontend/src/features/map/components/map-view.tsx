@@ -29,7 +29,7 @@ import { PlantingDrawControl } from '@/features/scenario/components/planting-dra
 import { PlantingPanel } from '@/features/scenario/components/planting-panel'
 import { ScenarioResultsPanel } from '@/features/scenario/components/scenario-results-panel'
 import { useScenarioCalculation } from '@/features/scenario/hooks/use-scenario-calculation'
-import type { ScenarioPlantingDraft } from '@/features/scenario/interfaces/scenario-planting-draft.interface'
+import { useStoredPlantings } from '@/features/scenario/hooks/use-stored-plantings'
 import { findOverlappingPlantingIds } from '@/features/scenario/utils/find-overlapping-planting-ids'
 import { getPlantableGeometry } from '@/features/scenario/utils/get-plantable-geometry'
 import { toUnplantableAreas } from '@/features/scenario/utils/to-unplantable-areas'
@@ -61,7 +61,7 @@ export function MapView() {
   const [viewMode, setViewMode] = useState(IndicatorViewMode.FORECAST)
   const [selectedCellId, setSelectedCellId] = useState<number | null>(null)
   const [areResultsCollapsed, setAreResultsCollapsed] = useState(false)
-  const [plantings, setPlantings] = useState<ScenarioPlantingDraft[]>([])
+  const [plantings, setPlantings] = useStoredPlantings()
   const [selectedPlantingId, setSelectedPlantingId] = useState<string | null>(
     null,
   )

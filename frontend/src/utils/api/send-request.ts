@@ -9,19 +9,50 @@ const REQUEST_TIMEOUT_MS = Number(
   process.env.NEXT_PUBLIC_API_REQUEST_TIMEOUT_MS,
 )
 
-export async function sendRequest<T>(
-  path: string,
-  init: RequestInit = {},
-): Promise<AppResponseBody<T>> {
-  let response: Response
+const REFRESH_PATH = process.env.NEXT_PUBLIC_API_REFRESH_PATH!
+const PATHS_WITHOUT_REFRESH = [
+  process.env.NEXT_PUBLIC_API_LOGIN_PATH!,
+  process.env.NEXT_PUBLIC_API_REGISTRATION_PATH!,
+]
 
+let pendingRefresh: Promise<boolean> | null = null
+
+async function performRequest(
+  path: string,
+  init: RequestInit,
+): Promise<Response> {
   try {
-    response = await fetch(`${API_BASE_PATH}${path}`, {
+    return await fetch(`${API_BASE_PATH}${path}`, {
       ...init,
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     })
   } catch {
     throw new ApiConnectionError()
+  }
+}
+
+function refreshUserToken(): Promise<boolean> {
+  pendingRefresh ??= performRequest(REFRESH_PATH, { method: 'POST' })
+    .then((response) => response.ok)
+    .finally(() => {
+      pendingRefresh = null
+    })
+
+  return pendingRefresh
+}
+
+export async function sendRequest<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<AppResponseBody<T>> {
+  let response = await performRequest(path, init)
+
+  if (
+    response.status === HTTP_STATUS.UNAUTHORIZED &&
+    !PATHS_WITHOUT_REFRESH.includes(path) &&
+    (await refreshUserToken())
+  ) {
+    response = await performRequest(path, init)
   }
 
   if (response.status >= HTTP_STATUS.INTERNAL_SERVER_ERROR) {

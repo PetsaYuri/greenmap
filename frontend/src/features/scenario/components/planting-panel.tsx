@@ -6,6 +6,7 @@ import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.e
 import type { PlantingPanelProps } from './interfaces/planting-panel-props.interface'
 import { PlantingItem } from './planting-item'
 import { ScenarioCalculationControl } from './scenario-calculation-control'
+import { ScenarioSaveControl } from './scenario-save-control'
 
 export function PlantingPanel({
   plantings,
@@ -73,10 +74,19 @@ export function PlantingPanel({
       )}
 
       {plantings.length > 0 && (
-        <ScenarioCalculationControl
-          calculationState={calculationState}
-          excludedNumbers={excludedNumbers}
-        />
+        <>
+          <ScenarioCalculationControl
+            calculationState={calculationState}
+            excludedNumbers={excludedNumbers}
+          />
+          <ScenarioSaveControl
+            plantings={plantings}
+            canSave={
+              invalidPlantingIds.size === 0 &&
+              calculationState.calculation !== null
+            }
+          />
+        </>
       )}
     </section>
   )

@@ -114,6 +114,23 @@
     "column_forecast": "Forecast",
     "column_change": "Change ± error",
     "column_new_green_area": "New green area, m²",
-    "column_replaced_green_area": "Over existing green, m²"
+    "column_replaced_green_area": "Over existing green, m²",
+    "save_name_label": "Scenario name",
+    "save": "Save",
+    "saved": "The scenario has been saved.",
+    "save_rejected": "The scenario was rejected: {details}",
+    "save_failed": "The scenario could not be saved.",
+    "guest_message": "Log in or register to save the scenario.",
+    "leave_confirmation": "Leave the map? The drawn plantings will be kept.",
+    "my_scenarios": "My scenarios",
+    "list_empty": "There are no saved scenarios yet.",
+    "list_failed": "The scenarios could not be loaded.",
+    "baseline_version": "Baseline version {version}",
+    "delete": "Delete",
+    "delete_confirmation": "Delete the scenario \"{name}\"?",
+    "delete_failed": "The scenario could not be deleted.",
+    "previous_page": "Previous",
+    "next_page": "Next",
+    "page_number": "Page {page} of {total}"
   }
 }

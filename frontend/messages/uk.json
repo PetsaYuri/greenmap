@@ -114,6 +114,23 @@
     "column_forecast": "Прогноз",
     "column_change": "Зміна ± похибка",
     "column_new_green_area": "Нове озеленення, м²",
-    "column_replaced_green_area": "Поверх наявного, м²"
+    "column_replaced_green_area": "Поверх наявного, м²",
+    "save_name_label": "Назва сценарію",
+    "save": "Зберегти",
+    "saved": "Сценарій збережено.",
+    "save_rejected": "Сценарій відхилено: {details}",
+    "save_failed": "Не вдалося зберегти сценарій.",
+    "guest_message": "Увійдіть або зареєструйтеся, щоб зберегти сценарій.",
+    "leave_confirmation": "Залишити карту? Намальовані насадження збережуться.",
+    "my_scenarios": "Мої сценарії",
+    "list_empty": "Збережених сценаріїв ще немає.",
+    "list_failed": "Не вдалося завантажити сценарії.",
+    "baseline_version": "Версія базового стану {version}",
+    "delete": "Видалити",
+    "delete_confirmation": "Видалити сценарій «{name}»?",
+    "delete_failed": "Не вдалося видалити сценарій.",
+    "previous_page": "Назад",
+    "next_page": "Далі",
+    "page_number": "Сторінка {page} з {total}"
   }
 }

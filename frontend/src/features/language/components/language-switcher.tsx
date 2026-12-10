@@ -2,17 +2,10 @@
 
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useTransition,
-  type FocusEvent,
-  type KeyboardEvent,
-} from 'react'
+import { useId, useTransition } from 'react'
 import { setLocale } from '@/features/language/actions/set-locale'
 import { getLanguageName } from '@/features/language/utils/get-language-name'
+import { useDropdown } from '@/utils/hooks/use-dropdown'
 import { LanguageMessageKey } from '@/utils/i18n/enums/language-message-key.enum'
 import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.enum'
 import { LanguageFlag } from './language-flag'
@@ -23,22 +16,15 @@ export function LanguageSwitcher({ locales }: LanguageSwitcherProps) {
   const currentLocale = useLocale()
   const translate = useTranslations(TranslationNamespace.LANGUAGE)
   const [isPending, startTransition] = useTransition()
-  const [isOpen, setIsOpen] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
-  const buttonRef = useRef<HTMLButtonElement>(null)
+  const {
+    isOpen,
+    setIsOpen,
+    containerRef,
+    buttonRef,
+    handleKeyDown,
+    handleBlur,
+  } = useDropdown()
   const listId = useId()
-
-  useEffect(() => {
-    function handlePointerDown(event: PointerEvent) {
-      if (!containerRef.current?.contains(event.target as Node)) {
-        setIsOpen(false)
-      }
-    }
-
-    document.addEventListener('pointerdown', handlePointerDown)
-
-    return () => document.removeEventListener('pointerdown', handlePointerDown)
-  }, [])
 
   function select(locale: string) {
     setIsOpen(false)
@@ -51,22 +37,6 @@ export function LanguageSwitcher({ locales }: LanguageSwitcherProps) {
       await setLocale(locale)
       router.refresh()
     })
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'Escape') {
-      setIsOpen(false)
-      buttonRef.current?.focus()
-    }
-  }
-
-  function handleBlur(event: FocusEvent<HTMLDivElement>) {
-    if (
-      event.relatedTarget &&
-      !containerRef.current?.contains(event.relatedTarget)
-    ) {
-      setIsOpen(false)
-    }
   }
 
   return (

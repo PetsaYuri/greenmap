@@ -33,14 +33,31 @@ export function PlantingDrawControl({
   const locale = useLocale()
   const layersRef = useRef(new Map<string, L.Polygon>())
 
+  const handleEdit = useEffectEvent((id: string, layer: L.Polygon) => {
+    onPlantingChange(id, toPolygon(layer))
+  })
+
+  const trackLayer = useEffectEvent((id: string, layer: L.Polygon) => {
+    layersRef.current.set(id, layer)
+    layer.on('pm:edit', () => handleEdit(id, layer))
+  })
+
   const handleCreate = useEffectEvent((layer: L.Polygon) => {
     const id = crypto.randomUUID()
 
-    layersRef.current.set(id, layer)
-    layer.on('pm:edit', () => {
-      onPlantingChange(id, toPolygon(layer))
-    })
+    trackLayer(id, layer)
     onPlantingCreate(id, toPolygon(layer))
+  })
+
+  const restorePlantings = useEffectEvent(() => {
+    for (const { id, geometry } of plantings) {
+      const layer = L.polygon(
+        L.GeoJSON.coordsToLatLngs(geometry.coordinates, 1),
+        { pane: PLANTING_PANE_NAME, className: 'planting', pmIgnore: false },
+      ).addTo(map)
+
+      trackLayer(id, layer)
+    }
   })
 
   const handleRemove = useEffectEvent((layer: L.Layer) => {
@@ -87,6 +104,7 @@ export function PlantingDrawControl({
       cutPolygon: false,
       rotateMode: false,
     })
+    restorePlantings()
 
     const onCreate = ({ layer }: { layer: L.Layer }) => {
       handleCreate(layer as L.Polygon)
