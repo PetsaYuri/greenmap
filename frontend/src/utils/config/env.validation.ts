@@ -63,6 +63,13 @@ export const envValidationSchema = Joi.object({
   NEXT_PUBLIC_API_CURRENT_BASELINE_PATH: Joi.string()
     .pattern(/^\/\S+$/)
     .required(),
+  NEXT_PUBLIC_API_INCREMENTAL_BASELINE_PATH: Joi.string()
+    .pattern(/^\/\S+$/)
+    .required(),
+  NEXT_PUBLIC_API_RECALCULATION_TIMEOUT_MS: Joi.number()
+    .integer()
+    .positive()
+    .required(),
   NEXT_PUBLIC_API_SCENARIOS_PATH: Joi.string()
     .pattern(/^\/\S+$/)
     .required(),

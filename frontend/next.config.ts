@@ -35,6 +35,10 @@ const { error, value: env } = envValidationSchema.validate({
   NEXT_PUBLIC_API_PROFILE_PATH: process.env.NEXT_PUBLIC_API_PROFILE_PATH,
   NEXT_PUBLIC_API_CURRENT_BASELINE_PATH:
     process.env.NEXT_PUBLIC_API_CURRENT_BASELINE_PATH,
+  NEXT_PUBLIC_API_INCREMENTAL_BASELINE_PATH:
+    process.env.NEXT_PUBLIC_API_INCREMENTAL_BASELINE_PATH,
+  NEXT_PUBLIC_API_RECALCULATION_TIMEOUT_MS:
+    process.env.NEXT_PUBLIC_API_RECALCULATION_TIMEOUT_MS,
   NEXT_PUBLIC_API_SCENARIOS_PATH: process.env.NEXT_PUBLIC_API_SCENARIOS_PATH,
   NEXT_PUBLIC_API_SCENARIOS_PAGE_SIZE:
     process.env.NEXT_PUBLIC_API_SCENARIOS_PAGE_SIZE,
@@ -66,6 +70,9 @@ if (error) {
 const nextConfig: NextConfig = {
   output: 'standalone',
   agentRules: false,
+  experimental: {
+    proxyTimeout: Number(env.NEXT_PUBLIC_API_RECALCULATION_TIMEOUT_MS),
+  },
   async rewrites() {
     return [
       { source: '/api/:path*', destination: `${env.BACKEND_URL}/api/:path*` },

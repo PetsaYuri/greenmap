@@ -3,6 +3,14 @@
   fill-opacity: 0.6;
 }
 
+.green-area-draft {
+  stroke: #1b5e20;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  fill: #66bb6a;
+  fill-opacity: 0.4;
+}
+
 .green-area-park {
   stroke: #2e7d32;
   fill: #66bb6a;

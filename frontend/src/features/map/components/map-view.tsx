@@ -4,8 +4,9 @@ import 'leaflet/dist/leaflet.css'
 import type { Feature, MultiPolygon, Polygon } from 'geojson'
 import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useState } from 'react'
-import { MapContainer } from 'react-leaflet'
+import { GeoJSON, MapContainer } from 'react-leaflet'
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
+import { BaselineRecalculationControl } from '@/features/baseline/components/baseline-recalculation-control'
 import { CurrentBaselineLabel } from '@/features/baseline/components/current-baseline-label'
 import { useCurrentBaseline } from '@/features/baseline/hooks/use-current-baseline'
 import { getBuildings } from '@/features/building/api/get-buildings'
@@ -26,7 +27,10 @@ import { CityBoundaryLayer } from '@/features/city/components/city-boundary-laye
 import { getContextObjects } from '@/features/context-object/api/get-context-objects'
 import { ContextObjectLayer } from '@/features/context-object/components/context-object-layer'
 import { getGreenAreas } from '@/features/green-area/api/get-green-areas'
+import { GreenAreaDrawButton } from '@/features/green-area/components/green-area-draw-button'
+import { GreenAreaForm } from '@/features/green-area/components/green-area-form'
 import { GreenAreaLayer } from '@/features/green-area/components/green-area-layer'
+import { useGreenAreaEditing } from '@/features/green-area/hooks/use-green-area-editing'
 import { PlantableAreaLayer } from '@/features/scenario/components/plantable-area-layer'
 import { PlantingDrawControl } from '@/features/scenario/components/planting-draw-control'
 import { PlantingPanel } from '@/features/scenario/components/planting-panel'
@@ -42,6 +46,7 @@ import { toOpenedScenario } from '@/features/scenario/utils/to-opened-scenario'
 import { toUnplantableAreas } from '@/features/scenario/utils/to-unplantable-areas'
 import { AgeCategory } from '@/shared/enums/age-category'
 import { GreenType } from '@/shared/enums/green-type'
+import { UserRole } from '@/shared/enums/user-role'
 import type { CellProperties } from '@/shared/interfaces/cell-properties.interface'
 import type { City } from '@/shared/interfaces/city.interface'
 import type { ContextObjectProperties } from '@/shared/interfaces/context-object-properties.interface'
@@ -72,7 +77,10 @@ export function MapView() {
   const [plantings, setPlantings] = useStoredPlantings()
   const [storedScenario, setStoredScenario] = useStoredOpenedScenario()
   const { user } = useCurrentUser()
-  const currentBaseline = useCurrentBaseline()
+  const isAdmin = user?.role === UserRole.ADMIN
+  const [baselineRevision, setBaselineRevision] = useState(0)
+  const currentBaseline = useCurrentBaseline(baselineRevision)
+  const greenAreaEditing = useGreenAreaEditing()
   const [selectedPlantingId, setSelectedPlantingId] = useState<string | null>(
     null,
   )
@@ -267,6 +275,35 @@ export function MapView() {
     setSelectedPlantingId(null)
   }
 
+  const handleGreenAreaSaved = (
+    saved: Feature<MultiPolygon, GreenAreaProperties>,
+  ) => {
+    setGreenAreas((current) => [
+      ...current.filter(
+        ({ properties }) => properties.id !== saved.properties.id,
+      ),
+      saved,
+    ])
+    greenAreaEditing.close()
+  }
+
+  const handleGreenAreaRemoved = (id: number) => {
+    setGreenAreas((current) =>
+      current.filter(({ properties }) => properties.id !== id),
+    )
+
+    if (greenAreaEditing.editedGreenArea?.id === id) {
+      greenAreaEditing.close()
+    }
+  }
+
+  const handleRecalculated = () => {
+    setBaselineRevision((current) => current + 1)
+    setPlantings((current) => [...current])
+
+    getCells(city!.properties.id).then(setCells).catch(setLoadError)
+  }
+
   if (loadError) {
     throw loadError
   }
@@ -282,7 +319,25 @@ export function MapView() {
         {city && <CityBoundaryLayer city={city} />}
         <ContextObjectLayer contextObjects={contextObjects} />
         <BuildingLayer buildings={buildings} />
-        <GreenAreaLayer greenAreas={greenAreas} />
+        <GreenAreaLayer
+          greenAreas={greenAreas}
+          arePopupsDisabled={isDrawingModeOn}
+          actions={
+            isAdmin
+              ? {
+                  onEdit: greenAreaEditing.edit,
+                  onRemoved: handleGreenAreaRemoved,
+                }
+              : undefined
+          }
+        />
+        {isAdmin && greenAreaEditing.newGeometry && (
+          <GeoJSON
+            data={greenAreaEditing.newGeometry}
+            style={{ className: 'green-area-draft' }}
+            interactive={false}
+          />
+        )}
         <CellLayer
           cells={cells}
           indicator={indicator}
@@ -310,6 +365,9 @@ export function MapView() {
             }
             onPlantingRemove={removePlanting}
             onModeChange={setIsDrawingModeOn}
+            isDrawingGreenArea={greenAreaEditing.isDrawing}
+            onGreenAreaDraw={greenAreaEditing.finishDrawing}
+            onGreenAreaDrawStop={greenAreaEditing.stopDrawing}
           />
         )}
       </MapContainer>
@@ -336,15 +394,39 @@ export function MapView() {
         </div>
       )}
 
-      {selectedCell && (
-        <div className="absolute right-4 top-16 z-[1000]">
-          <CellPanel
-            cell={selectedCell}
-            result={selectedCellResult}
-            onClose={() => setSelectedCellId(null)}
-          />
-        </div>
-      )}
+      <div
+        className={`pointer-events-none absolute right-4 z-[1000] flex flex-col items-end gap-2 ${isAdmin ? 'top-3' : 'top-16'}`}
+      >
+        {isAdmin && city && (
+          <div className="pointer-events-auto flex w-64 flex-col gap-2 rounded bg-white p-3 text-sm text-gray-900 shadow">
+            {greenAreaEditing.isFormOpen ? (
+              <GreenAreaForm
+                key={greenAreaEditing.editedGreenArea?.id ?? 'new'}
+                greenArea={greenAreaEditing.editedGreenArea}
+                geometry={greenAreaEditing.newGeometry}
+                onSaved={handleGreenAreaSaved}
+                onCancel={greenAreaEditing.close}
+              />
+            ) : (
+              <GreenAreaDrawButton
+                isDrawing={greenAreaEditing.isDrawing}
+                onStart={greenAreaEditing.startDrawing}
+                onStop={greenAreaEditing.stopDrawing}
+              />
+            )}
+            <BaselineRecalculationControl onRecalculated={handleRecalculated} />
+          </div>
+        )}
+        {selectedCell && !(isAdmin && greenAreaEditing.isFormOpen) && (
+          <div className="pointer-events-auto">
+            <CellPanel
+              cell={selectedCell}
+              result={selectedCellResult}
+              onClose={() => setSelectedCellId(null)}
+            />
+          </div>
+        )}
+      </div>
 
       {calculation && (
         <div className="pointer-events-none absolute bottom-6 left-[24.5rem] right-[22rem] top-1/2 z-[1000] flex items-end justify-center">

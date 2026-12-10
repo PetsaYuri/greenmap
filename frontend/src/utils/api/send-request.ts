@@ -23,8 +23,8 @@ async function performRequest(
 ): Promise<Response> {
   try {
     return await fetch(`${API_BASE_PATH}${path}`, {
-      ...init,
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      ...init,
     })
   } catch {
     throw new ApiConnectionError()
