@@ -22,4 +22,10 @@ export class UserEntity {
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date
+
+  @Column({ name: 'refresh_token', type: 'text', unique: true })
+  refreshToken: string
+
+  @Column({ name: 'refresh_token_expires_at', type: 'timestamptz' })
+  refreshTokenExpiresAt: Date
 }

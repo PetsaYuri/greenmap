@@ -26,6 +26,12 @@ export const envValidationSchema = Joi.object({
   JWT_EXPIRES_IN_SECONDS: Joi.number().integer().positive().required(),
   AUTH_COOKIE_NAME: Joi.string().required(),
   AUTH_COOKIE_SECURE: Joi.boolean().required(),
+  REFRESH_TOKEN_EXPIRES_IN_SECONDS: Joi.number()
+    .integer()
+    .positive()
+    .required(),
+  REFRESH_COOKIE_NAME: Joi.string().required(),
+  REFRESH_COOKIE_PATH: Joi.string().required(),
   PASSWORD_MIN_LENGTH: Joi.number().integer().positive().required(),
   PASSWORD_MAX_LENGTH: Joi.number()
     .integer()
