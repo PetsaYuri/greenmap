@@ -22,4 +22,13 @@ export const envValidationSchema = Joi.object({
     .max(10000)
     .required(),
   APP_PAGINATION_EXCLUDED_PATHS: Joi.string().required(),
+  JWT_SECRET: Joi.string().min(32).required(),
+  JWT_EXPIRES_IN_SECONDS: Joi.number().integer().positive().required(),
+  AUTH_COOKIE_NAME: Joi.string().required(),
+  AUTH_COOKIE_SECURE: Joi.boolean().required(),
+  PASSWORD_MIN_LENGTH: Joi.number().integer().positive().required(),
+  PASSWORD_MAX_LENGTH: Joi.number()
+    .integer()
+    .min(Joi.ref('PASSWORD_MIN_LENGTH'))
+    .required(),
 })

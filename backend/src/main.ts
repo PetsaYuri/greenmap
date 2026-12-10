@@ -9,7 +9,10 @@ import { AppPaginationInterceptor } from './utils/pagination/app-pagination.inte
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, new NodeAdapter())
   const config = app.get(ConfigService)
-  app.enableCors({ origin: config.get<string>('FRONTEND_URL') })
+  app.enableCors({
+    origin: config.get<string>('FRONTEND_URL'),
+    credentials: true,
+  })
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
