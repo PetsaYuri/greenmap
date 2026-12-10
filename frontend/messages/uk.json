@@ -25,7 +25,8 @@
   },
   "map": {
     "loading": "Завантаження карти…",
-    "city_missing": "Дані міста ще не завантажені."
+    "city_missing": "Дані міста ще не завантажені.",
+    "current_baseline": "Поточна базова версія: {version}"
   },
   "green_area": {
     "type_label": "Тип",

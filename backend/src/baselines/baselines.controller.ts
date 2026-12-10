@@ -1,14 +1,29 @@
-import { Controller, HttpStatus, Post } from '@nestjs/common'
-import { ApiConflictResponse, ApiOperation, ApiTags } from '@nestjs/swagger'
+import { Controller, Get, HttpStatus, Post } from '@nestjs/common'
+import {
+  ApiConflictResponse,
+  ApiNotFoundResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger'
 import { AdminOnly } from '../auth/decorators/admin-only.decorator.js'
 import { ApiAppResponse } from '../utils/response/api-app-response.decorator.js'
 import { BaselinesService } from './baselines.service.js'
 import { BaselineVersionDto } from './dto/baseline-version.dto.js'
+import { CurrentBaselineDto } from './dto/current-baseline.dto.js'
 
 @ApiTags('Baselines')
 @Controller('api/v1/baselines')
 export class BaselinesController {
   constructor(private readonly baselinesService: BaselinesService) {}
+
+  @Get('current')
+  @ApiOperation({ summary: 'Get the current baseline version' })
+  @ApiAppResponse(CurrentBaselineDto)
+  @ApiNotFoundResponse({ description: 'There is no current baseline version' })
+  @ApiConflictResponse({ description: 'The city has not been imported' })
+  getCurrentBaseline(): Promise<CurrentBaselineDto> {
+    return this.baselinesService.getCurrentBaseline()
+  }
 
   @Post()
   @AdminOnly()

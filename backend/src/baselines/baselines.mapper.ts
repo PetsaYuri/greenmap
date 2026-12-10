@@ -3,6 +3,7 @@ import { plainToInstance } from 'class-transformer'
 import { CROWN_SHARE_PARAM_KEYS } from '../utils/constants/crown-share-param-keys.js'
 import { BaselineVersionEntity } from './baseline-version.entity.js'
 import { BaselineVersionDto } from './dto/baseline-version.dto.js'
+import { CurrentBaselineDto } from './dto/current-baseline.dto.js'
 
 @Injectable()
 export class BaselinesMapper {
@@ -19,6 +20,10 @@ export class BaselinesMapper {
       cells,
       buildings,
     })
+  }
+
+  toCurrentDto({ id, createdAt }: BaselineVersionEntity): CurrentBaselineDto {
+    return plainToInstance(CurrentBaselineDto, { id, createdAt })
   }
 
   toCrownShares(

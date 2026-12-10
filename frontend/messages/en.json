@@ -25,7 +25,8 @@
   },
   "map": {
     "loading": "Loading the map…",
-    "city_missing": "The city data has not been loaded yet."
+    "city_missing": "The city data has not been loaded yet.",
+    "current_baseline": "Current baseline version: {version}"
   },
   "green_area": {
     "type_label": "Type",
