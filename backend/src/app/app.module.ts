@@ -15,6 +15,7 @@ import { AppController } from './app.controller.js'
 import { AppService } from './app.service.js'
 import { GreenAreasModule } from '../green-areas/green-areas.module.js'
 import { ScenariosModule } from '../scenarios/scenarios.module.js'
+import { AirQualityModule } from '../air-quality/air-quality.module.js'
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { ScenariosModule } from '../scenarios/scenarios.module.js'
     BaselinesModule,
     ScenariosModule,
     AuthModule,
+    AirQualityModule,
   ],
   controllers: [AppController],
   providers: [AppService],
