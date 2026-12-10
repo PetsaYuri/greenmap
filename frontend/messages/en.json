@@ -132,6 +132,10 @@
     "delete_failed": "The scenario could not be deleted.",
     "previous_page": "Previous",
     "next_page": "Next",
-    "page_number": "Page {page} of {total}"
+    "page_number": "Page {page} of {total}",
+    "open_confirmation": "The unsaved plantings will be lost. Open the scenario?",
+    "open_failed": "The scenario could not be opened.",
+    "close": "Close",
+    "close_confirmation": "The unsaved changes will be lost. Close the scenario?"
   }
 }

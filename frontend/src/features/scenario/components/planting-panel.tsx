@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { ScenarioMessageKey } from '@/utils/i18n/enums/scenario-message-key.enum'
 import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.enum'
+import { areSamePlantings } from '../utils/are-same-plantings'
 import type { PlantingPanelProps } from './interfaces/planting-panel-props.interface'
 import { PlantingItem } from './planting-item'
 import { ScenarioCalculationControl } from './scenario-calculation-control'
@@ -19,6 +20,9 @@ export function PlantingPanel({
   onPlantingSelect,
   onPlantingUpdate,
   onPlantingRemove,
+  openedScenario,
+  onScenarioSaved,
+  onScenarioClose,
 }: PlantingPanelProps) {
   const translate = useTranslations(TranslationNamespace.SCENARIO)
   const overlappingNumbers = plantings
@@ -28,9 +32,37 @@ export function PlantingPanel({
     .map(({ id }, index) => (invalidPlantingIds.has(id) ? index + 1 : null))
     .filter((number) => number !== null)
 
+  const closeScenario = () => {
+    const hasChanges =
+      openedScenario !== null &&
+      !areSamePlantings(plantings, openedScenario.savedPlantings)
+
+    if (
+      hasChanges &&
+      !window.confirm(translate(ScenarioMessageKey.CLOSE_CONFIRMATION))
+    ) {
+      return
+    }
+
+    onScenarioClose()
+  }
+
   return (
     <section className="flex max-h-full w-80 flex-col gap-2 rounded bg-white p-3 text-base text-gray-900 shadow">
-      <h2 className="font-semibold">{translate(ScenarioMessageKey.TITLE)}</h2>
+      <div className="flex items-start justify-between gap-2">
+        <h2 className="min-w-0 break-words font-semibold">
+          {openedScenario?.name ?? translate(ScenarioMessageKey.TITLE)}
+        </h2>
+        {openedScenario && (
+          <button
+            type="button"
+            onClick={closeScenario}
+            className="text-sm underline"
+          >
+            {translate(ScenarioMessageKey.CLOSE)}
+          </button>
+        )}
+      </div>
 
       {plantings.length === 0 && (
         <p className="text-gray-600">
@@ -81,6 +113,7 @@ export function PlantingPanel({
           />
           <ScenarioSaveControl
             plantings={plantings}
+            onSaved={onScenarioSaved}
             canSave={
               invalidPlantingIds.size === 0 &&
               calculationState.calculation !== null

@@ -62,4 +62,8 @@ export enum ScenarioMessageKey {
   PREVIOUS_PAGE = 'previous_page',
   NEXT_PAGE = 'next_page',
   PAGE_NUMBER = 'page_number',
+  OPEN_CONFIRMATION = 'open_confirmation',
+  OPEN_FAILED = 'open_failed',
+  CLOSE = 'close',
+  CLOSE_CONFIRMATION = 'close_confirmation',
 }
