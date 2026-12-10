@@ -26,7 +26,12 @@
   "map": {
     "loading": "Завантаження карти…",
     "city_missing": "Дані міста ще не завантажені.",
-    "current_baseline": "Поточна базова версія: {version}"
+    "current_baseline": "Поточна базова версія: {version}",
+    "recalculate": "Перерахувати показники",
+    "recalculating": "Перерахунок…",
+    "recalculation_done": "Перераховано {count, plural, one {# комірку} few {# комірки} many {# комірок} other {# комірки}} за {seconds, number, ::.#} с",
+    "recalculation_rejected": "Перерахунок відхилено: {details}",
+    "recalculation_failed": "Не вдалося виконати перерахунок."
   },
   "green_area": {
     "type_label": "Тип",
@@ -35,7 +40,19 @@
     "type_park": "Парк",
     "type_square": "Сквер",
     "type_forest": "Ліс",
-    "type_lawn": "Газон"
+    "type_lawn": "Газон",
+    "add": "Додати насадження",
+    "cancel_drawing": "Скасувати малювання",
+    "new_title": "Нове насадження",
+    "edit_title": "Редагування насадження",
+    "name_label": "Назва",
+    "save": "Зберегти",
+    "cancel": "Скасувати",
+    "edit": "Редагувати",
+    "remove": "Вилучити",
+    "remove_confirmation": "Вилучити насадження «{name}»?",
+    "rejected": "Зміну відхилено: {details}",
+    "failed": "Не вдалося зберегти зміну."
   },
   "language": {
     "label": "Мова"

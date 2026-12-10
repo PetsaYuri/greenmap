@@ -25,10 +25,13 @@ export function PlantingDrawControl({
   selectedPlantingId,
   overlappingPlantingIds,
   isReadOnly,
+  isDrawingGreenArea,
   onPlantingCreate,
   onPlantingChange,
   onPlantingRemove,
   onModeChange,
+  onGreenAreaDraw,
+  onGreenAreaDrawStop,
 }: PlantingDrawControlProps) {
   const map = useMap()
   const locale = useLocale()
@@ -44,6 +47,13 @@ export function PlantingDrawControl({
   })
 
   const handleCreate = useEffectEvent((layer: L.Polygon) => {
+    if (isDrawingGreenArea) {
+      layer.remove()
+      onGreenAreaDraw(toPolygon(layer))
+
+      return
+    }
+
     const id = crypto.randomUUID()
 
     trackLayer(id, layer)
@@ -71,6 +81,10 @@ export function PlantingDrawControl({
   })
 
   const handleModeToggle = useEffectEvent(() => {
+    if (!map.pm.globalDrawModeEnabled()) {
+      onGreenAreaDrawStop()
+    }
+
     onModeChange(
       map.pm.globalDrawModeEnabled() ||
         map.pm.globalEditModeEnabled() ||
@@ -141,6 +155,18 @@ export function PlantingDrawControl({
       map.pm.removeControls()
     }
   }, [map, isReadOnly])
+
+  useEffect(() => {
+    if (!isDrawingGreenArea) {
+      return
+    }
+
+    map.pm.enableDraw('Polygon')
+
+    return () => {
+      map.pm.disableDraw()
+    }
+  }, [map, isDrawingGreenArea])
 
   useEffect(() => {
     map.pm.setLang(GEOMAN_LANGUAGES[locale] ?? 'en')

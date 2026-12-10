@@ -26,7 +26,12 @@
   "map": {
     "loading": "Loading the map…",
     "city_missing": "The city data has not been loaded yet.",
-    "current_baseline": "Current baseline version: {version}"
+    "current_baseline": "Current baseline version: {version}",
+    "recalculate": "Recalculate indicators",
+    "recalculating": "Recalculating…",
+    "recalculation_done": "{count, plural, one {# cell} other {# cells}} recalculated in {seconds, number, ::.#} s",
+    "recalculation_rejected": "The recalculation was rejected: {details}",
+    "recalculation_failed": "The recalculation failed."
   },
   "green_area": {
     "type_label": "Type",
@@ -35,7 +40,19 @@
     "type_park": "Park",
     "type_square": "Square",
     "type_forest": "Forest",
-    "type_lawn": "Lawn"
+    "type_lawn": "Lawn",
+    "add": "Add green area",
+    "cancel_drawing": "Cancel drawing",
+    "new_title": "New green area",
+    "edit_title": "Edit green area",
+    "name_label": "Name",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "remove": "Remove",
+    "remove_confirmation": "Remove the green area \"{name}\"?",
+    "rejected": "The change was rejected: {details}",
+    "failed": "The change could not be saved."
   },
   "language": {
     "label": "Language"

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { CurrentBaseline } from '@/shared/interfaces/current-baseline.interface'
 import { getCurrentBaseline } from '../api/get-current-baseline'
 
-export function useCurrentBaseline(): CurrentBaseline | null {
+export function useCurrentBaseline(revision: number): CurrentBaseline | null {
   const [currentBaseline, setCurrentBaseline] =
     useState<CurrentBaseline | null>(null)
 
@@ -20,7 +20,7 @@ export function useCurrentBaseline(): CurrentBaseline | null {
     return () => {
       isCancelled = true
     }
-  }, [])
+  }, [revision])
 
   return currentBaseline
 }
