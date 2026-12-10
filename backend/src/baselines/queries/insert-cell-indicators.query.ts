@@ -54,6 +54,7 @@ export const INSERT_CELL_INDICATORS_QUERY = `
         AND building_access.cell_id = cell.id
     ) AS access
     WHERE cell.city_id = $2
+      AND ($6::int[] IS NULL OR cell.id = ANY($6::int[]))
     RETURNING 1
   )
   SELECT count(*)::int AS count FROM inserted

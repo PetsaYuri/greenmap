@@ -37,6 +37,20 @@ export const INSERT_GREEN_FLAT_QUERY = `
       ) AS covering
     ) AS unplantable
     WHERE green_area.city_id = $2
+      AND green_area.valid_to IS NULL
+      AND (
+        $8::int[] IS NULL
+        OR EXISTS (
+          SELECT 1
+          FROM green_area AS neighbour
+          JOIN cell
+            ON cell.id = ANY($8::int[])
+            AND ST_Intersects(cell.area_boundary_m, neighbour.area_boundary_m)
+          WHERE neighbour.city_id = $2
+            AND neighbour.valid_to IS NULL
+            AND ST_Intersects(neighbour.area_boundary_m, green_area.area_boundary_m)
+        )
+      )
   ),
   flat AS (
     SELECT
@@ -72,6 +86,7 @@ export const INSERT_GREEN_FLAT_QUERY = `
     FROM flat
     JOIN cell
       ON cell.city_id = $2
+      AND ($8::int[] IS NULL OR cell.id = ANY($8::int[]))
       AND ST_Intersects(flat.geometry, cell.area_boundary_m)
     CROSS JOIN LATERAL (
       SELECT ST_Multi(

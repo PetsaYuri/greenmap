@@ -30,4 +30,22 @@ export class BaselineVersionDto {
     example: 15900,
   })
   buildings: number
+
+  @Expose({ name: 'recalculated_cells', toPlainOnly: true })
+  @ApiProperty({
+    name: 'recalculated_cells',
+    type: Number,
+    description: 'Cells computed anew; the others are copied',
+    example: 12,
+  })
+  recalculatedCells: number
+
+  @Expose({ name: 'duration_ms', toPlainOnly: true })
+  @ApiProperty({
+    name: 'duration_ms',
+    type: Number,
+    description: 'Time taken by the recalculation',
+    example: 2400,
+  })
+  durationMs: number
 }

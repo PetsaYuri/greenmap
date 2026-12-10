@@ -41,4 +41,22 @@ export class BaselinesController {
   createBaseline(): Promise<BaselineVersionDto> {
     return this.baselinesService.createBaseline()
   }
+
+  @Post('incremental')
+  @AdminOnly()
+  @ApiOperation({
+    summary:
+      'Recompute only the cells affected by green area changes as a new version',
+  })
+  @ApiAppResponse(BaselineVersionDto, {
+    status: HttpStatus.CREATED,
+    description: 'A new current baseline version was created',
+  })
+  @ApiConflictResponse({
+    description:
+      'There are no changes since the current version, or a full recalculation is required',
+  })
+  createIncrementalBaseline(): Promise<BaselineVersionDto> {
+    return this.baselinesService.createIncrementalBaseline()
+  }
 }

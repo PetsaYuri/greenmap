@@ -30,6 +30,7 @@ export const INSERT_BUILDING_ACCESS_QUERY = `
       ) AS value
     ) AS plantable_area
     WHERE green_area.city_id = $2
+      AND green_area.valid_to IS NULL
       AND plantable_area.value > 0
       AND plantable_area.value >= $3
   ),
@@ -66,6 +67,7 @@ export const INSERT_BUILDING_ACCESS_QUERY = `
       LIMIT 1
     ) AS nearest ON true
     WHERE building.city_id = $2
+      AND ($8::int[] IS NULL OR building_cell.id = ANY($8::int[]))
     RETURNING 1
   )
   SELECT count(*)::int AS count FROM inserted
