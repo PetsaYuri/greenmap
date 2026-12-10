@@ -1,0 +1,41 @@
+:root {
+  --compared-first-color: #ea580c;
+  --compared-second-color: #7c3aed;
+  --compared-shared-color: #facc15;
+  --compared-shared-outline-color: #111827;
+}
+
+.compared-shared-area {
+  stroke: var(--compared-shared-outline-color);
+  stroke-width: 3;
+  fill: var(--compared-shared-color);
+  fill-opacity: 0.75;
+}
+
+.compared-swatch-shared {
+  border: 3px solid var(--compared-shared-outline-color);
+  background-color: var(--compared-shared-color);
+}
+
+.compared-planting-first {
+  stroke: var(--compared-first-color);
+  stroke-width: 3;
+  fill: var(--compared-first-color);
+  fill-opacity: 0.35;
+}
+
+.compared-planting-second {
+  stroke: var(--compared-second-color);
+  stroke-width: 3;
+  stroke-dasharray: 8 6;
+  fill: var(--compared-second-color);
+  fill-opacity: 0.25;
+}
+
+.compared-swatch-first {
+  border: 3px solid var(--compared-first-color);
+}
+
+.compared-swatch-second {
+  border: 3px dashed var(--compared-second-color);
+}
