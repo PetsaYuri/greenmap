@@ -3,9 +3,12 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import { InjectRepository } from '@nestjs/typeorm'
 import { hash, verify } from 'argon2'
-import { Repository } from 'typeorm'
+import { createHash, randomUUID } from 'node:crypto'
+import { MoreThan, Repository } from 'typeorm'
+import { MILLISECONDS_PER_SECOND } from '../utils/constants/milliseconds-per-second.js'
 import { UserDto } from './dto/user.dto.js'
 import { UserEntity } from './user.entity.js'
 import { UsersMapper } from './users.mapper.js'
@@ -16,6 +19,7 @@ export class UsersService {
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
     private readonly usersMapper: UsersMapper,
+    private readonly configService: ConfigService,
   ) {}
 
   async getProfile(id: number): Promise<UserDto> {
@@ -45,12 +49,48 @@ export class UsersService {
     const user = this.userRepository.create({
       email,
       password: await hash(password),
+      refreshToken: this.hashRefreshToken(randomUUID()),
+      refreshTokenExpiresAt: new Date(),
     })
 
     return this.userRepository.save(user)
   }
 
+  async createRefreshToken(id: number): Promise<string> {
+    const refreshToken = randomUUID()
+    const lifetimeSeconds = Number(
+      this.configService.get('REFRESH_TOKEN_EXPIRES_IN_SECONDS'),
+    )
+
+    await this.userRepository.update(id, {
+      refreshToken: this.hashRefreshToken(refreshToken),
+      refreshTokenExpiresAt: new Date(
+        Date.now() + lifetimeSeconds * MILLISECONDS_PER_SECOND,
+      ),
+    })
+
+    return refreshToken
+  }
+
+  findByRefreshToken(refreshToken: string): Promise<UserEntity | null> {
+    return this.userRepository.findOneBy({
+      refreshToken: this.hashRefreshToken(refreshToken),
+      refreshTokenExpiresAt: MoreThan(new Date()),
+    })
+  }
+
+  async expireRefreshToken(refreshToken: string): Promise<void> {
+    await this.userRepository.update(
+      { refreshToken: this.hashRefreshToken(refreshToken) },
+      { refreshTokenExpiresAt: new Date() },
+    )
+  }
+
   private findByEmail(email: string): Promise<UserEntity | null> {
     return this.userRepository.findOneBy({ email })
+  }
+
+  private hashRefreshToken(refreshToken: string): string {
+    return createHash('sha256').update(refreshToken).digest('hex')
   }
 }

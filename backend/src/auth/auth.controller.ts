@@ -1,12 +1,12 @@
 import {
   Body,
   Controller,
+  Cookies,
   HttpCode,
   HttpStatus,
   Post,
   Res,
 } from '@nestjs/common'
-import { ConfigService } from '@nestjs/config'
 import { HttpAdapterHost } from '@nestjs/core'
 import {
   ApiBadRequestResponse,
@@ -21,13 +21,13 @@ import { ApiAppResponse } from '../utils/response/api-app-response.decorator.js'
 import { AuthService } from './auth.service.js'
 import { LoginRequestDto } from './dto/login-request.dto.js'
 import { RegistrationRequestDto } from './dto/registration-request.dto.js'
+import type { AuthCookie } from './interfaces/auth-cookie.interface.js'
 
 @ApiTags('Auth')
 @Controller('api/v1/auth')
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
-    private readonly configService: ConfigService,
     private readonly httpAdapterHost: HttpAdapterHost,
   ) {}
 
@@ -44,8 +44,8 @@ export class AuthController {
     @Body() request: RegistrationRequestDto,
     @Res({ passthrough: true }) response: unknown,
   ): Promise<UserDto> {
-    const { user, token } = await this.authService.register(request)
-    this.setAuthCookie(response, token)
+    const { user, cookies } = await this.authService.register(request)
+    this.setCookies(response, cookies)
 
     return user
   }
@@ -59,8 +59,25 @@ export class AuthController {
     @Body() request: LoginRequestDto,
     @Res({ passthrough: true }) response: unknown,
   ): Promise<UserDto> {
-    const { user, token } = await this.authService.login(request)
-    this.setAuthCookie(response, token)
+    const { user, cookies } = await this.authService.login(request)
+    this.setCookies(response, cookies)
+
+    return user
+  }
+
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Get new tokens with the refresh token' })
+  @ApiAppResponse(UserDto, { description: 'New tokens were issued' })
+  @ApiUnauthorizedResponse({
+    description: 'The refresh token is missing, expired or already used',
+  })
+  async refresh(
+    @Cookies() requestCookies: Record<string, string>,
+    @Res({ passthrough: true }) response: unknown,
+  ): Promise<UserDto> {
+    const { user, cookies } = await this.authService.refresh(requestCookies)
+    this.setCookies(response, cookies)
 
     return user
   }
@@ -68,25 +85,19 @@ export class AuthController {
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Log out' })
-  @ApiNoContentResponse({ description: 'The cookie was removed' })
-  logout(@Res({ passthrough: true }) response: unknown): void {
-    this.httpAdapterHost.httpAdapter.clearCookie(
-      response,
-      this.configService.get<string>('AUTH_COOKIE_NAME')!,
-    )
+  @ApiNoContentResponse({
+    description: 'The refresh token was cancelled and the cookies were removed',
+  })
+  async logout(
+    @Cookies() requestCookies: Record<string, string>,
+    @Res({ passthrough: true }) response: unknown,
+  ): Promise<void> {
+    this.setCookies(response, await this.authService.logout(requestCookies))
   }
 
-  private setAuthCookie(response: unknown, token: string): void {
-    this.httpAdapterHost.httpAdapter.setCookie(
-      response,
-      this.configService.get<string>('AUTH_COOKIE_NAME')!,
-      token,
-      {
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: String(this.configService.get('AUTH_COOKIE_SECURE')) === 'true',
-        maxAge: Number(this.configService.get('JWT_EXPIRES_IN_SECONDS')),
-      },
-    )
+  private setCookies(response: unknown, cookies: AuthCookie[]): void {
+    for (const { name, value, options } of cookies) {
+      this.httpAdapterHost.httpAdapter.setCookie(response, name, value, options)
+    }
   }
 }
