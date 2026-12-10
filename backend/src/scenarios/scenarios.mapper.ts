@@ -29,6 +29,8 @@ export class ScenariosMapper {
     id,
     name,
     baselineVersionId,
+    isPublished,
+    publicCode,
     createdAt,
     updatedAt,
   }: ScenarioEntity): ScenarioListItemDto {
@@ -36,6 +38,8 @@ export class ScenariosMapper {
       id,
       name,
       baselineVersionId,
+      isPublished,
+      publicCode,
       createdAt,
       updatedAt,
     })

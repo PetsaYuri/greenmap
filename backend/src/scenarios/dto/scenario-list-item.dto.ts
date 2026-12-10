@@ -12,6 +12,20 @@ export class ScenarioListItemDto {
   @ApiProperty({ name: 'baseline_version_id', type: Number, example: 3 })
   baselineVersionId: number
 
+  @Expose({ name: 'is_published', toPlainOnly: true })
+  @ApiProperty({ name: 'is_published', type: Boolean, example: false })
+  isPublished: boolean
+
+  @Expose({ name: 'public_code', toPlainOnly: true })
+  @ApiProperty({
+    name: 'public_code',
+    type: String,
+    format: 'uuid',
+    description:
+      'Code of the link to the scenario, which works while published',
+  })
+  publicCode: string
+
   @Expose({ name: 'created_at', toPlainOnly: true })
   @ApiProperty({ name: 'created_at', type: String, format: 'date-time' })
   createdAt: Date

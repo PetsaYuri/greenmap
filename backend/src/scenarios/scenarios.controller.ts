@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Param,
   ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -93,6 +94,29 @@ export class ScenariosController {
     return this.scenariosService.findAll(userId, paginationQuery)
   }
 
+  @Get('published')
+  @ApiOperation({ summary: 'Get published scenarios, newest first' })
+  @ApiAppResponse(ScenarioListItemDto, { isArray: true, paginated: true })
+  findAllPublished(
+    @Query() paginationQuery: AppPaginationQueryDto,
+  ): Promise<AppResponse<ScenarioListItemDto[]>> {
+    return this.scenariosService.findAllPublished(paginationQuery)
+  }
+
+  @Get('published/:code')
+  @ApiOperation({
+    summary: 'Get a published scenario by the code from its link',
+  })
+  @ApiParam({ name: 'code', type: String, format: 'uuid' })
+  @ApiAppResponse(ScenarioDto)
+  @ApiBadRequestResponse({ description: 'The code is invalid' })
+  @ApiNotFoundResponse({ description: 'Published scenario not found' })
+  findPublishedByCode(
+    @Param('code', ParseUUIDPipe) code: string,
+  ): Promise<ScenarioDto> {
+    return this.scenariosService.findPublishedByCode(code)
+  }
+
   @Get(':id')
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Get own scenario with its plantings and forecast' })
@@ -109,7 +133,10 @@ export class ScenariosController {
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Change the name or the plantings of own scenario' })
+  @ApiOperation({
+    summary:
+      'Change the name, the plantings or the publication of own scenario',
+  })
   @ApiParam({ name: 'id', type: Number, example: 1 })
   @ApiAppResponse(ScenarioDto)
   @ApiBadRequestResponse({
