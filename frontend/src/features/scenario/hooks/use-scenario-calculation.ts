@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { ScenarioCalculation } from '@/shared/interfaces/scenario-calculation.interface'
 import { calculateScenario } from '../api/calculate-scenario'
 import type { ScenarioCalculationOutcome } from '../interfaces/scenario-calculation-outcome.interface'
 import type { ScenarioCalculationState } from '../interfaces/scenario-calculation-state.interface'
@@ -10,12 +11,13 @@ const CALCULATION_DELAY_MS = Number(
 
 export function useScenarioCalculation(
   plantings: ScenarioPlantingDraft[],
+  savedCalculation: ScenarioCalculation | null,
 ): ScenarioCalculationState {
   const [outcome, setOutcome] = useState<ScenarioCalculationOutcome | null>(
     null,
   )
   const [retryCount, setRetryCount] = useState(0)
-  const isCalculable = plantings.length > 0
+  const isCalculable = plantings.length > 0 && savedCalculation === null
   const currentOutcome =
     isCalculable && outcome?.plantings === plantings ? outcome : null
 
@@ -52,7 +54,7 @@ export function useScenarioCalculation(
   }
 
   return {
-    calculation: currentOutcome?.calculation ?? null,
+    calculation: savedCalculation ?? currentOutcome?.calculation ?? null,
     error: currentOutcome?.error ?? null,
     isCalculating: isCalculable && currentOutcome === null,
     retry,

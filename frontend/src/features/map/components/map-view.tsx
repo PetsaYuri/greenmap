@@ -5,6 +5,7 @@ import type { Feature, MultiPolygon, Polygon } from 'geojson'
 import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useState } from 'react'
 import { MapContainer } from 'react-leaflet'
+import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { CurrentBaselineLabel } from '@/features/baseline/components/current-baseline-label'
 import { useCurrentBaseline } from '@/features/baseline/hooks/use-current-baseline'
 import { getBuildings } from '@/features/building/api/get-buildings'
@@ -31,9 +32,13 @@ import { PlantingDrawControl } from '@/features/scenario/components/planting-dra
 import { PlantingPanel } from '@/features/scenario/components/planting-panel'
 import { ScenarioResultsPanel } from '@/features/scenario/components/scenario-results-panel'
 import { useScenarioCalculation } from '@/features/scenario/hooks/use-scenario-calculation'
+import { useStoredOpenedScenario } from '@/features/scenario/hooks/use-stored-opened-scenario'
 import { useStoredPlantings } from '@/features/scenario/hooks/use-stored-plantings'
+import type { ScenarioPlantingDraft } from '@/features/scenario/interfaces/scenario-planting-draft.interface'
+import { areSamePlantings } from '@/features/scenario/utils/are-same-plantings'
 import { findOverlappingPlantingIds } from '@/features/scenario/utils/find-overlapping-planting-ids'
 import { getPlantableGeometry } from '@/features/scenario/utils/get-plantable-geometry'
+import { toOpenedScenario } from '@/features/scenario/utils/to-opened-scenario'
 import { toUnplantableAreas } from '@/features/scenario/utils/to-unplantable-areas'
 import { AgeCategory } from '@/shared/enums/age-category'
 import { GreenType } from '@/shared/enums/green-type'
@@ -42,6 +47,7 @@ import type { City } from '@/shared/interfaces/city.interface'
 import type { ContextObjectProperties } from '@/shared/interfaces/context-object-properties.interface'
 import type { GreenAreaProperties } from '@/shared/interfaces/green-area-properties.interface'
 import type { ScenarioPlanting } from '@/shared/interfaces/scenario-planting.interface'
+import type { Scenario } from '@/shared/interfaces/scenario.interface'
 import { MapMessageKey } from '@/utils/i18n/enums/map-message-key.enum'
 import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.enum'
 import { MAP_CENTER, MAP_ZOOM } from '../config/map.config'
@@ -64,6 +70,8 @@ export function MapView() {
   const [selectedCellId, setSelectedCellId] = useState<number | null>(null)
   const [areResultsCollapsed, setAreResultsCollapsed] = useState(false)
   const [plantings, setPlantings] = useStoredPlantings()
+  const [storedScenario, setStoredScenario] = useStoredOpenedScenario()
+  const { user } = useCurrentUser()
   const currentBaseline = useCurrentBaseline()
   const [selectedPlantingId, setSelectedPlantingId] = useState<string | null>(
     null,
@@ -180,7 +188,21 @@ export function MapView() {
     [plantings, invalidPlantingIds],
   )
 
-  const calculationState = useScenarioCalculation(calculablePlantings)
+  const openedScenario =
+    storedScenario && storedScenario.ownerId === user?.id
+      ? storedScenario
+      : null
+  const savedCalculation =
+    openedScenario &&
+    calculablePlantings.length === plantings.length &&
+    areSamePlantings(plantings, openedScenario.savedPlantings)
+      ? openedScenario.forecast
+      : null
+
+  const calculationState = useScenarioCalculation(
+    calculablePlantings,
+    savedCalculation,
+  )
   const { calculation } = calculationState
 
   const plantingAreas = useMemo(
@@ -230,6 +252,19 @@ export function MapView() {
     setSelectedPlantingId((current) => (current === id ? null : current))
   }
 
+  const handleScenarioSaved = (
+    scenario: Scenario,
+    savedPlantings: ScenarioPlantingDraft[],
+  ) => {
+    setStoredScenario(toOpenedScenario(scenario, savedPlantings, user!.id))
+  }
+
+  const closeScenario = () => {
+    setStoredScenario(null)
+    setPlantings([])
+    setSelectedPlantingId(null)
+  }
+
   if (loadError) {
     throw loadError
   }
@@ -277,7 +312,7 @@ export function MapView() {
       </MapContainer>
 
       {city && (
-        <div className="absolute left-14 top-3 z-[1000] flex max-h-[calc(100%-26rem)]">
+        <div className="absolute left-14 top-3 z-[1000] flex max-h-[calc(100%-28.5rem)]">
           <PlantingPanel
             plantings={plantings}
             plantableGeometries={plantableGeometries}
@@ -289,6 +324,9 @@ export function MapView() {
             onPlantingSelect={setSelectedPlantingId}
             onPlantingUpdate={updatePlanting}
             onPlantingRemove={removePlanting}
+            openedScenario={openedScenario}
+            onScenarioSaved={handleScenarioSaved}
+            onScenarioClose={closeScenario}
           />
         </div>
       )}

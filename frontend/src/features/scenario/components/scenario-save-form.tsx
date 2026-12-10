@@ -13,7 +13,11 @@ import type { ScenarioSaveProps } from './interfaces/scenario-save-props.interfa
 
 const NAME_MAX_LENGTH = Number(process.env.NEXT_PUBLIC_SCENARIO_NAME_MAX_LENGTH)
 
-export function ScenarioSaveForm({ plantings, canSave }: ScenarioSaveProps) {
+export function ScenarioSaveForm({
+  plantings,
+  canSave,
+  onSaved,
+}: ScenarioSaveProps) {
   const translate = useTranslations(TranslationNamespace.SCENARIO)
   const [name, setName] = useState('')
   const [isSaving, setIsSaving] = useState(false)
@@ -29,7 +33,7 @@ export function ScenarioSaveForm({ plantings, canSave }: ScenarioSaveProps) {
     setError(null)
 
     try {
-      await saveScenario(name, plantings)
+      onSaved(await saveScenario(name, plantings), plantings)
       setSavedPlantings(plantings)
       setName('')
     } catch (saveError) {
