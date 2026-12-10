@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
 import { ConfigModule, ConfigService } from '@nestjs/config'
 import { TypeOrmModule } from '@nestjs/typeorm'
+import { AuthModule } from '../auth/auth.module.js'
 import { BaselinesModule } from '../baselines/baselines.module.js'
 import { BuildingsModule } from '../buildings/buildings.module.js'
 import { CellsModule } from '../cells/cells.module.js'
@@ -44,6 +45,7 @@ import { ScenariosModule } from '../scenarios/scenarios.module.js'
     CellsModule,
     BaselinesModule,
     ScenariosModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
