@@ -17,6 +17,7 @@ export interface PlantingPanelProps {
   onPlantingUpdate: (id: string, changes: Partial<ScenarioPlanting>) => void
   onPlantingRemove: (id: string) => void
   openedScenario: OpenedScenario | null
+  currentBaselineId: number | null
   onScenarioSaved: ScenarioSaveProps['onSaved']
   onScenarioClose: () => void
 }

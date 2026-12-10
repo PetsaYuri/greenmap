@@ -136,6 +136,11 @@
     "open_confirmation": "The unsaved plantings will be lost. Open the scenario?",
     "open_failed": "The scenario could not be opened.",
     "close": "Close",
-    "close_confirmation": "The unsaved changes will be lost. Close the scenario?"
+    "close_confirmation": "The unsaved changes will be lost. Close the scenario?",
+    "save_as_new": "Save as new scenario",
+    "copy_name": "{name} (copy)",
+    "numbered_copy_name": "{name} (copy_{number})",
+    "outdated_baseline": "Calculated on baseline version {saved}. The current version is {current}.",
+    "recalculate": "Recalculate and save on v{current}"
   }
 }

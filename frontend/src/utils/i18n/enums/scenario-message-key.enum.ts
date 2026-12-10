@@ -66,4 +66,9 @@ export enum ScenarioMessageKey {
   OPEN_FAILED = 'open_failed',
   CLOSE = 'close',
   CLOSE_CONFIRMATION = 'close_confirmation',
+  SAVE_AS_NEW = 'save_as_new',
+  COPY_NAME = 'copy_name',
+  NUMBERED_COPY_NAME = 'numbered_copy_name',
+  OUTDATED_BASELINE = 'outdated_baseline',
+  RECALCULATE = 'recalculate',
 }
