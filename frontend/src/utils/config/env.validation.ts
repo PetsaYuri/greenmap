@@ -60,6 +60,17 @@ export const envValidationSchema = Joi.object({
   NEXT_PUBLIC_API_PROFILE_PATH: Joi.string()
     .pattern(/^\/\S+$/)
     .required(),
+  NEXT_PUBLIC_API_SCENARIOS_PATH: Joi.string()
+    .pattern(/^\/\S+$/)
+    .required(),
+  NEXT_PUBLIC_API_SCENARIOS_PAGE_SIZE: Joi.number()
+    .integer()
+    .positive()
+    .required(),
+  NEXT_PUBLIC_SCENARIO_NAME_MAX_LENGTH: Joi.number()
+    .integer()
+    .positive()
+    .required(),
   NEXT_PUBLIC_SCENARIO_CALCULATION_DELAY_MS: Joi.number()
     .integer()
     .min(0)

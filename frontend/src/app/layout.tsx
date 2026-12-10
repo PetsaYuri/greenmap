@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getTranslations } from 'next-intl/server'
+import { CurrentUserProvider } from '@/features/auth/components/current-user-provider'
 import { AppHeader } from '@/features/header/components/app-header'
 import { AppMessageKey } from '@/utils/i18n/enums/app-message-key.enum'
 import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.enum'
@@ -22,8 +23,10 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang={locale} className="h-full antialiased">
       <body className="flex h-full flex-col">
         <NextIntlClientProvider>
-          <AppHeader />
-          <div className="min-h-0 flex-1 overflow-auto">{children}</div>
+          <CurrentUserProvider>
+            <AppHeader />
+            <div className="min-h-0 flex-1 overflow-auto">{children}</div>
+          </CurrentUserProvider>
         </NextIntlClientProvider>
       </body>
     </html>
