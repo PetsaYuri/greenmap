@@ -19,7 +19,7 @@ export default function Error({
       : translate(ErrorsMessageKey.GENERAL)
 
   return (
-    <main className="flex h-screen flex-col items-center justify-center gap-4 p-4 text-center">
+    <main className="flex h-full flex-col items-center justify-center gap-4 p-4 text-center">
       <p className="max-w-md text-lg">{message}</p>
       <button
         type="button"
