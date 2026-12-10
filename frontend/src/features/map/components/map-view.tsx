@@ -5,6 +5,8 @@ import type { Feature, MultiPolygon, Polygon } from 'geojson'
 import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useState } from 'react'
 import { MapContainer } from 'react-leaflet'
+import { CurrentBaselineLabel } from '@/features/baseline/components/current-baseline-label'
+import { useCurrentBaseline } from '@/features/baseline/hooks/use-current-baseline'
 import { getBuildings } from '@/features/building/api/get-buildings'
 import { BuildingLayer } from '@/features/building/components/building-layer'
 import { getCells } from '@/features/cell/api/get-cells'
@@ -62,6 +64,7 @@ export function MapView() {
   const [selectedCellId, setSelectedCellId] = useState<number | null>(null)
   const [areResultsCollapsed, setAreResultsCollapsed] = useState(false)
   const [plantings, setPlantings] = useStoredPlantings()
+  const currentBaseline = useCurrentBaseline()
   const [selectedPlantingId, setSelectedPlantingId] = useState<string | null>(
     null,
   )
@@ -328,6 +331,9 @@ export function MapView() {
             />
           )}
           <IndicatorLegend indicator={indicator} maxValue={indicatorMaxValue} />
+          {currentBaseline && (
+            <CurrentBaselineLabel version={currentBaseline.id} />
+          )}
         </div>
       )}
 

@@ -1,4 +1,9 @@
-import { ConflictException, Injectable, Logger } from '@nestjs/common'
+import {
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { EntityManager, Repository } from 'typeorm'
 import { CellEntity } from '../cells/cell.entity.js'
@@ -11,6 +16,7 @@ import { MODEL_PARAM_KEYS } from '../utils/constants/model-param-keys.js'
 import { BaselineVersionEntity } from './baseline-version.entity.js'
 import { BaselinesMapper } from './baselines.mapper.js'
 import { BaselineVersionDto } from './dto/baseline-version.dto.js'
+import { CurrentBaselineDto } from './dto/current-baseline.dto.js'
 import { INSERT_BUILDING_ACCESS_QUERY } from './queries/insert-building-access.query.js'
 import { INSERT_CELL_INDICATORS_QUERY } from './queries/insert-cell-indicators.query.js'
 import { INSERT_GREEN_FLAT_QUERY } from './queries/insert-green-flat.query.js'
@@ -26,6 +32,20 @@ export class BaselinesService {
     private readonly modelParamsService: ModelParamsService,
     private readonly baselinesMapper: BaselinesMapper,
   ) {}
+
+  async getCurrentBaseline(): Promise<CurrentBaselineDto> {
+    const cityId = await this.citiesService.getImportedCityId()
+    const baselineVersion = await this.baselineVersionRepository.findOneBy({
+      cityId,
+      isCurrent: true,
+    })
+
+    if (!baselineVersion) {
+      throw new NotFoundException('There is no current baseline version')
+    }
+
+    return this.baselinesMapper.toCurrentDto(baselineVersion)
+  }
 
   async createBaseline(): Promise<BaselineVersionDto> {
     const cityId = await this.citiesService.getImportedCityId()
