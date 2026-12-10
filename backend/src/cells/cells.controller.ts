@@ -16,6 +16,7 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger'
+import { AdminOnly } from '../auth/decorators/admin-only.decorator.js'
 import { ApiAppResponse } from '../utils/response/api-app-response.decorator.js'
 import { AppResponse } from '../utils/response/app-response.js'
 import { CellsService } from './cells.service.js'
@@ -51,6 +52,7 @@ export class CellsController {
   }
 
   @Post('generate')
+  @AdminOnly()
   @ApiOperation({
     summary: 'Generate the INSPIRE-aligned grid cells clipped to the city',
   })

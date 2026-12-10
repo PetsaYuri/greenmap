@@ -29,8 +29,9 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     try {
-      const { sub } = await this.jwtService.verifyAsync<JwtPayload>(token)
+      const { sub, role } = await this.jwtService.verifyAsync<JwtPayload>(token)
       request.userId = sub
+      request.userRole = role
     } catch {
       throw new UnauthorizedException('Log in first')
     }

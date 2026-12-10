@@ -16,6 +16,7 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger'
+import { AdminOnly } from '../auth/decorators/admin-only.decorator.js'
 import { ApiAppResponse } from '../utils/response/api-app-response.decorator.js'
 import { AppResponse } from '../utils/response/app-response.js'
 import { GreenAreaCollectionDto } from './dto/green-area-collection.dto.js'
@@ -53,6 +54,7 @@ export class GreenAreasController {
   }
 
   @Post('import')
+  @AdminOnly()
   @ApiOperation({ summary: 'Import green areas from the GeoJSON file' })
   @ApiAppResponse(GreenAreaImportDto, {
     status: HttpStatus.CREATED,

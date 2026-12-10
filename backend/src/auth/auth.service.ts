@@ -82,7 +82,7 @@ export class AuthService {
   }
 
   private async createSession(user: UserEntity): Promise<AuthSession> {
-    const payload: JwtPayload = { sub: user.id }
+    const payload: JwtPayload = { sub: user.id, role: user.role }
     const accessToken = await this.jwtService.signAsync(payload)
     const refreshToken = await this.usersService.createRefreshToken(user.id)
 

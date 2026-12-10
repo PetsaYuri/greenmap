@@ -6,6 +6,7 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger'
+import { AdminOnly } from '../auth/decorators/admin-only.decorator.js'
 import { ReadModelParamDto } from './dto/read-model-param.dto.js'
 import { UpdateModelParamDto } from './dto/update-model-param.dto.js'
 import { ModelParam } from './model-param.entity.js'
@@ -38,6 +39,7 @@ export class ModelParamsController {
   }
 
   @Patch(':key')
+  @AdminOnly()
   @ApiOperation({ summary: 'Update a model parameter' })
   @ApiParam({ name: 'key', example: 'crown_share.park' })
   @ApiAppResponse(ModelParam)

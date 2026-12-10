@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common'
 import { HttpAdapterHost } from '@nestjs/core'
 import { ApiNotFoundResponse, ApiOperation, ApiTags } from '@nestjs/swagger'
+import { AdminOnly } from '../auth/decorators/admin-only.decorator.js'
 import { CitiesService } from './cities.service.js'
 import { AppPaginationQueryDto } from '../utils/pagination/dto/app-pagination-query.dto.js'
 import { ApiAppResponse } from '../utils/response/api-app-response.decorator.js'
@@ -43,6 +44,7 @@ export class CitiesController {
   }
 
   @Post('import')
+  @AdminOnly()
   @ApiOperation({ summary: 'Import the city boundary from the GeoJSON file' })
   @ApiAppResponse(CityDto, {
     status: HttpStatus.CREATED,
