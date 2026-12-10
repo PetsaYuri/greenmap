@@ -20,6 +20,7 @@ export function PlantingItem({
   number,
   isSelected,
   isOverlapping,
+  isReadOnly,
   onSelect,
   onUpdate,
   onRemove,
@@ -60,16 +61,18 @@ export function PlantingItem({
         >
           {translate(ScenarioMessageKey.PLANTING_TITLE, { number })}
         </button>
-        <button
-          type="button"
-          onClick={onRemove}
-          className="rounded px-2 text-red-700 hover:bg-red-50"
-        >
-          {translate(ScenarioMessageKey.REMOVE)}
-        </button>
+        {!isReadOnly && (
+          <button
+            type="button"
+            onClick={onRemove}
+            className="rounded px-2 text-red-700 hover:bg-red-50"
+          >
+            {translate(ScenarioMessageKey.REMOVE)}
+          </button>
+        )}
       </header>
 
-      <div className="flex flex-col gap-2">
+      <fieldset disabled={isReadOnly} className="flex flex-col gap-2">
         <div className="flex flex-col">
           <div className="flex justify-between">
             <span className="text-gray-600">
@@ -133,7 +136,7 @@ export function PlantingItem({
             ))}
           </select>
         </label>
-      </div>
+      </fieldset>
     </li>
   )
 }

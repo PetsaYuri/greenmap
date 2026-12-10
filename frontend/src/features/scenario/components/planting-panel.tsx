@@ -21,6 +21,7 @@ export function PlantingPanel({
   onPlantingUpdate,
   onPlantingRemove,
   openedScenario,
+  isReadOnly,
   currentBaselineId,
   onScenarioSaved,
   onScenarioClose,
@@ -32,6 +33,7 @@ export function PlantingPanel({
   const excludedNumbers = plantings
     .map(({ id }, index) => (invalidPlantingIds.has(id) ? index + 1 : null))
     .filter((number) => number !== null)
+  const ownScenario = openedScenario?.ownerId ? openedScenario : null
 
   const closeScenario = () => {
     const hasChanges =
@@ -94,6 +96,7 @@ export function PlantingPanel({
               number={index + 1}
               isSelected={planting.id === selectedPlantingId}
               isOverlapping={overlappingPlantingIds.has(planting.id)}
+              isReadOnly={isReadOnly}
               onSelect={() =>
                 onPlantingSelect(
                   planting.id === selectedPlantingId ? null : planting.id,
@@ -114,7 +117,7 @@ export function PlantingPanel({
           />
           <ScenarioSaveControl
             plantings={plantings}
-            openedScenario={openedScenario}
+            openedScenario={ownScenario}
             currentBaselineId={currentBaselineId}
             onSaved={onScenarioSaved}
             canSave={

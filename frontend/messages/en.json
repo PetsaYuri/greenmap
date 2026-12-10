@@ -141,6 +141,15 @@
     "copy_name": "{name} (copy)",
     "numbered_copy_name": "{name} (copy_{number})",
     "outdated_baseline": "Calculated on baseline version {saved}. The current version is {current}.",
-    "recalculate": "Recalculate and save on v{current}"
+    "recalculate": "Recalculate and save on v{current}",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "publication_failed": "The publication could not be changed.",
+    "copy_link": "Copy link",
+    "link_copied": "Link copied",
+    "copy_failed": "The link could not be copied.",
+    "recommendations": "Recommendations",
+    "recommendations_empty": "No scenarios have been published yet.",
+    "not_available": "This scenario is not available."
   }
 }

@@ -71,4 +71,13 @@ export enum ScenarioMessageKey {
   NUMBERED_COPY_NAME = 'numbered_copy_name',
   OUTDATED_BASELINE = 'outdated_baseline',
   RECALCULATE = 'recalculate',
+  PUBLISH = 'publish',
+  UNPUBLISH = 'unpublish',
+  PUBLICATION_FAILED = 'publication_failed',
+  COPY_LINK = 'copy_link',
+  LINK_COPIED = 'link_copied',
+  COPY_FAILED = 'copy_failed',
+  RECOMMENDATIONS = 'recommendations',
+  RECOMMENDATIONS_EMPTY = 'recommendations_empty',
+  NOT_AVAILABLE = 'not_available',
 }

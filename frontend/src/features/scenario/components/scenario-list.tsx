@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import type { AppResponseBody } from '@/shared/interfaces/app-response-body.interface'
@@ -10,17 +10,21 @@ import { PAGE_PATHS } from '@/utils/constants/page-paths'
 import { ScenarioMessageKey } from '@/utils/i18n/enums/scenario-message-key.enum'
 import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.enum'
 import { deleteScenario } from '../api/delete-scenario'
+import { getScenario } from '../api/get-scenario'
 import { getScenarios } from '../api/get-scenarios'
+import { updateScenario } from '../api/update-scenario'
 import { openScenario } from '../utils/open-scenario'
 import {
   hasUnsavedPlantings,
   readOpenedScenario,
   storeOpenedScenario,
 } from '../utils/scenario-storage'
+import { toRecommendationPath } from '../utils/to-recommendation-path'
+import { ScenarioListEntry } from './scenario-list-entry'
+import { ScenarioPagination } from './scenario-pagination'
 
 export function ScenarioList() {
   const translate = useTranslations(TranslationNamespace.SCENARIO)
-  const locale = useLocale()
   const router = useRouter()
   const { user, isLoading } = useCurrentUser()
   const [page, setPage] = useState(0)
@@ -29,6 +33,7 @@ export function ScenarioList() {
     ScenarioListItem[]
   > | null>(null)
   const [errorKey, setErrorKey] = useState<ScenarioMessageKey | null>(null)
+  const [copiedId, setCopiedId] = useState<number | null>(null)
   const userId = user?.id
 
   useEffect(() => {
@@ -72,7 +77,7 @@ export function ScenarioList() {
     setErrorKey(null)
 
     try {
-      await openScenario(id, userId!)
+      openScenario(await getScenario(id), userId!)
     } catch {
       setErrorKey(ScenarioMessageKey.OPEN_FAILED)
 
@@ -80,6 +85,40 @@ export function ScenarioList() {
     }
 
     router.push(PAGE_PATHS.MAP)
+  }
+
+  async function handlePublicationChange({
+    id,
+    is_published,
+  }: ScenarioListItem) {
+    setErrorKey(null)
+    setCopiedId(null)
+
+    try {
+      await updateScenario(id, { is_published: !is_published })
+    } catch {
+      setErrorKey(ScenarioMessageKey.PUBLICATION_FAILED)
+
+      return
+    }
+
+    setReloadCount((count) => count + 1)
+  }
+
+  async function handleLinkCopy({ id, public_code }: ScenarioListItem) {
+    setErrorKey(null)
+
+    try {
+      await navigator.clipboard.writeText(
+        `${window.location.origin}${toRecommendationPath(public_code)}`,
+      )
+    } catch {
+      setErrorKey(ScenarioMessageKey.COPY_FAILED)
+
+      return
+    }
+
+    setCopiedId(id)
   }
 
   async function handleDelete({ id, name }: ScenarioListItem) {
@@ -116,11 +155,6 @@ export function ScenarioList() {
     return null
   }
 
-  const pagination = response?.pagination
-  const pageCount = pagination
-    ? Math.ceil(pagination.total / pagination.size)
-    : 0
-
   return (
     <section className="mx-auto flex w-full max-w-3xl flex-col gap-3 text-gray-900">
       <h1 className="text-xl font-semibold">
@@ -145,24 +179,33 @@ export function ScenarioList() {
             key={scenario.id}
             className="flex items-center justify-between gap-4 rounded bg-white p-3 shadow"
           >
+            <ScenarioListEntry
+              scenario={scenario}
+              onOpen={() => handleOpen(scenario.id)}
+            />
+            {scenario.is_published && (
+              <button
+                type="button"
+                onClick={() => handleLinkCopy(scenario)}
+                className="text-sm underline"
+              >
+                {translate(
+                  copiedId === scenario.id
+                    ? ScenarioMessageKey.LINK_COPIED
+                    : ScenarioMessageKey.COPY_LINK,
+                )}
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => handleOpen(scenario.id)}
-              className="group min-w-0 flex-1 text-left"
+              onClick={() => handlePublicationChange(scenario)}
+              className="text-sm text-green-800 underline"
             >
-              <span className="block break-words font-medium group-hover:underline">
-                {scenario.name}
-              </span>
-              <span className="block text-sm text-gray-600">
-                {new Date(scenario.created_at).toLocaleString(locale, {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                })}
-                {' · '}
-                {translate(ScenarioMessageKey.BASELINE_VERSION, {
-                  version: scenario.baseline_version_id,
-                })}
-              </span>
+              {translate(
+                scenario.is_published
+                  ? ScenarioMessageKey.UNPUBLISH
+                  : ScenarioMessageKey.PUBLISH,
+              )}
             </button>
             <button
               type="button"
@@ -175,32 +218,11 @@ export function ScenarioList() {
         ))}
       </ul>
 
-      {pageCount > 1 && (
-        <div className="flex items-center justify-center gap-4 text-sm">
-          <button
-            type="button"
-            onClick={() => setPage(page - 1)}
-            disabled={page === 0}
-            className="underline disabled:text-gray-400 disabled:no-underline"
-          >
-            {translate(ScenarioMessageKey.PREVIOUS_PAGE)}
-          </button>
-          <span>
-            {translate(ScenarioMessageKey.PAGE_NUMBER, {
-              page: page + 1,
-              total: pageCount,
-            })}
-          </span>
-          <button
-            type="button"
-            onClick={() => setPage(page + 1)}
-            disabled={page + 1 >= pageCount}
-            className="underline disabled:text-gray-400 disabled:no-underline"
-          >
-            {translate(ScenarioMessageKey.NEXT_PAGE)}
-          </button>
-        </div>
-      )}
+      <ScenarioPagination
+        page={page}
+        pagination={response?.pagination}
+        onPageChange={setPage}
+      />
     </section>
   )
 }

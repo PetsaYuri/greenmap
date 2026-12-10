@@ -141,6 +141,15 @@
     "copy_name": "{name} (копія)",
     "numbered_copy_name": "{name} (копія_{number})",
     "outdated_baseline": "Розраховано на базовій версії {saved}. Поточна версія: {current}.",
-    "recalculate": "Перерахувати й зберегти на v{current}"
+    "recalculate": "Перерахувати й зберегти на v{current}",
+    "publish": "Опублікувати",
+    "unpublish": "Зняти з публікації",
+    "publication_failed": "Не вдалося змінити публікацію.",
+    "copy_link": "Копіювати посилання",
+    "link_copied": "Посилання скопійовано",
+    "copy_failed": "Не вдалося скопіювати посилання.",
+    "recommendations": "Рекомендації",
+    "recommendations_empty": "Ще немає опублікованих сценаріїв.",
+    "not_available": "Цей сценарій недоступний."
   }
 }

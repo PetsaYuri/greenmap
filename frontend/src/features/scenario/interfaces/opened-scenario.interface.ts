@@ -3,7 +3,7 @@ import type { ScenarioPlantingDraft } from './scenario-planting-draft.interface'
 
 export interface OpenedScenario {
   id: number
-  ownerId: number
+  ownerId: number | null
   name: string
   baselineVersionId: number
   savedPlantings: ScenarioPlantingDraft[]
