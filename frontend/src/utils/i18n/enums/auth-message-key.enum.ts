@@ -1,0 +1,15 @@
+export enum AuthMessageKey {
+  LOGIN_TITLE = 'login_title',
+  REGISTRATION_TITLE = 'registration_title',
+  EMAIL_LABEL = 'email_label',
+  PASSWORD_LABEL = 'password_label',
+  LOG_IN = 'log_in',
+  REGISTER = 'register',
+  LOG_OUT = 'log_out',
+  TO_REGISTRATION = 'to_registration',
+  TO_LOGIN = 'to_login',
+  TO_MAP = 'to_map',
+  INVALID_CREDENTIALS = 'invalid_credentials',
+  EMAIL_TAKEN = 'email_taken',
+  INVALID_DATA = 'invalid_data',
+}

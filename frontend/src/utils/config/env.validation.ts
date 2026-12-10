@@ -45,6 +45,21 @@ export const envValidationSchema = Joi.object({
   NEXT_PUBLIC_API_SCENARIO_CALCULATION_PATH: Joi.string()
     .pattern(/^\/\S+$/)
     .required(),
+  NEXT_PUBLIC_API_REGISTRATION_PATH: Joi.string()
+    .pattern(/^\/\S+$/)
+    .required(),
+  NEXT_PUBLIC_API_LOGIN_PATH: Joi.string()
+    .pattern(/^\/\S+$/)
+    .required(),
+  NEXT_PUBLIC_API_LOGOUT_PATH: Joi.string()
+    .pattern(/^\/\S+$/)
+    .required(),
+  NEXT_PUBLIC_API_REFRESH_PATH: Joi.string()
+    .pattern(/^\/\S+$/)
+    .required(),
+  NEXT_PUBLIC_API_PROFILE_PATH: Joi.string()
+    .pattern(/^\/\S+$/)
+    .required(),
   NEXT_PUBLIC_SCENARIO_CALCULATION_DELAY_MS: Joi.number()
     .integer()
     .min(0)
