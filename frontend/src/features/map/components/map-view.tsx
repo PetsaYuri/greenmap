@@ -325,6 +325,7 @@ export function MapView() {
             onPlantingUpdate={updatePlanting}
             onPlantingRemove={removePlanting}
             openedScenario={openedScenario}
+            currentBaselineId={currentBaseline?.id ?? null}
             onScenarioSaved={handleScenarioSaved}
             onScenarioClose={closeScenario}
           />

@@ -21,6 +21,7 @@ export function PlantingPanel({
   onPlantingUpdate,
   onPlantingRemove,
   openedScenario,
+  currentBaselineId,
   onScenarioSaved,
   onScenarioClose,
 }: PlantingPanelProps) {
@@ -113,6 +114,8 @@ export function PlantingPanel({
           />
           <ScenarioSaveControl
             plantings={plantings}
+            openedScenario={openedScenario}
+            currentBaselineId={currentBaselineId}
             onSaved={onScenarioSaved}
             canSave={
               invalidPlantingIds.size === 0 &&
