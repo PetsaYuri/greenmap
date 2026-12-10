@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common'
-import { plainToInstance } from 'class-transformer'
+import { instanceToPlain, plainToInstance } from 'class-transformer'
 import type { ModelParamRange } from '../model-params/interfaces/model-param-range.interface.js'
 import { AgeCategory } from '../shared/enums/age-category.js'
+import type { ScenarioCalculation } from '../shared/interfaces/scenario-calculation.interface.js'
 import { CROWN_SHARE_PARAM_KEYS } from '../utils/constants/crown-share-param-keys.js'
 import { MODEL_PARAM_KEYS } from '../utils/constants/model-param-keys.js'
 import { combineUncertainties } from '../utils/functions/combine-uncertainties.js'
@@ -12,15 +13,60 @@ import { IndicatorPrecisionDto } from './dto/indicator-precision.dto.js'
 import { ScenarioCalculationDto } from './dto/scenario-calculation.dto.js'
 import { ScenarioCellResultDto } from './dto/scenario-cell-result.dto.js'
 import { ScenarioEfficiencyDto } from './dto/scenario-efficiency.dto.js'
+import { ScenarioListItemDto } from './dto/scenario-list-item.dto.js'
 import { ScenarioPlantingAreaDto } from './dto/scenario-planting-area.dto.js'
 import { ScenarioPlantingDto } from './dto/scenario-planting.dto.js'
 import { ScenarioPrecisionDto } from './dto/scenario-precision.dto.js'
 import { ScenarioSummaryDto } from './dto/scenario-summary.dto.js'
+import { ScenarioDto } from './dto/scenario.dto.js'
 import type { IndicatorUncertainties } from './interfaces/indicator-uncertainties.interface.js'
 import type { ScenarioCellRow } from './interfaces/scenario-cell-row.interface.js'
+import { ScenarioEntity } from './scenario.entity.js'
 
 @Injectable()
 export class ScenariosMapper {
+  toListItemDto({
+    id,
+    name,
+    baselineVersionId,
+    createdAt,
+    updatedAt,
+  }: ScenarioEntity): ScenarioListItemDto {
+    return plainToInstance(ScenarioListItemDto, {
+      id,
+      name,
+      baselineVersionId,
+      createdAt,
+      updatedAt,
+    })
+  }
+
+  toDto(scenario: ScenarioEntity): ScenarioDto {
+    const { plantings, forecast } = scenario
+
+    return plainToInstance(ScenarioDto, {
+      ...this.toListItemDto(scenario),
+      plantings,
+      forecast,
+    })
+  }
+
+  toContent(
+    plantings: ScenarioPlantingDto[],
+    calculation: ScenarioCalculationDto,
+  ): Pick<ScenarioEntity, 'baselineVersionId' | 'plantings' | 'forecast'> {
+    return {
+      baselineVersionId: calculation.baselineVersionId,
+      plantings: plantings.map(({ geometry, type, crownShare, age }) => ({
+        geometry,
+        type,
+        crown_share: crownShare ?? null,
+        age,
+      })),
+      forecast: instanceToPlain(calculation) as ScenarioCalculation,
+    }
+  }
+
   toEffectiveCrownShare(
     { type, crownShare, age }: ScenarioPlantingDto,
     paramsSnapshot: Record<string, number>,

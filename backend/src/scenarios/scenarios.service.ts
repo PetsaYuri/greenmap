@@ -2,7 +2,9 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import { InjectRepository } from '@nestjs/typeorm'
 import { Repository } from 'typeorm'
 import { BaselineVersionEntity } from '../baselines/baseline-version.entity.js'
@@ -12,12 +14,20 @@ import { PLANTABLE_ROAD_KINDS } from '../shared/constants/plantable-road-kinds.j
 import { UNPLANTABLE_CONTEXT_CATEGORIES } from '../shared/constants/unplantable-context-categories.js'
 import { ContextCategory } from '../shared/enums/context-category.js'
 import { MODEL_PARAM_KEYS } from '../utils/constants/model-param-keys.js'
+import { AppPaginationMapper } from '../utils/pagination/app-pagination.mapper.js'
+import { AppPaginationQueryDto } from '../utils/pagination/dto/app-pagination-query.dto.js'
+import { AppResponse } from '../utils/response/app-response.js'
+import { CreateScenarioRequestDto } from './dto/create-scenario-request.dto.js'
 import { ScenarioCalculationRequestDto } from './dto/scenario-calculation-request.dto.js'
 import { ScenarioCalculationDto } from './dto/scenario-calculation.dto.js'
+import { ScenarioListItemDto } from './dto/scenario-list-item.dto.js'
+import { ScenarioDto } from './dto/scenario.dto.js'
+import { UpdateScenarioRequestDto } from './dto/update-scenario-request.dto.js'
 import type { CheckedPlanting } from './interfaces/checked-planting.interface.js'
 import type { ScenarioCellRow } from './interfaces/scenario-cell-row.interface.js'
 import { CALCULATE_SCENARIO_QUERY } from './queries/calculate-scenario.query.js'
 import { VALIDATE_PLANTINGS_QUERY } from './queries/validate-plantings.query.js'
+import { ScenarioEntity } from './scenario.entity.js'
 import { ScenariosMapper } from './scenarios.mapper.js'
 
 @Injectable()
@@ -28,7 +38,95 @@ export class ScenariosService {
     private readonly citiesService: CitiesService,
     private readonly modelParamsService: ModelParamsService,
     private readonly scenariosMapper: ScenariosMapper,
+    @InjectRepository(ScenarioEntity)
+    private readonly scenarioRepository: Repository<ScenarioEntity>,
+    private readonly appPaginationMapper: AppPaginationMapper,
+    private readonly configService: ConfigService,
   ) {}
+
+  async create(
+    userId: number,
+    { name, plantings }: CreateScenarioRequestDto,
+  ): Promise<ScenarioDto> {
+    this.checkNameLength(name)
+
+    const calculation = await this.calculate({ plantings })
+    const scenario = this.scenarioRepository.create({
+      userId,
+      name,
+      ...this.scenariosMapper.toContent(plantings, calculation),
+    })
+
+    return this.scenariosMapper.toDto(
+      await this.scenarioRepository.save(scenario),
+    )
+  }
+
+  async findAll(
+    userId: number,
+    paginationQuery: AppPaginationQueryDto,
+  ): Promise<AppResponse<ScenarioListItemDto[]>> {
+    const { page, size } = paginationQuery
+    const [scenarios, total] = await this.scenarioRepository.findAndCount({
+      select: {
+        id: true,
+        name: true,
+        baselineVersionId: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+      where: { userId },
+      order: { createdAt: 'DESC' },
+      skip: page * size,
+      take: size,
+    })
+
+    return new AppResponse(
+      scenarios.map((scenario) => this.scenariosMapper.toListItemDto(scenario)),
+      this.appPaginationMapper.toPagination(paginationQuery, total),
+    )
+  }
+
+  async findById(id: number, userId: number): Promise<ScenarioDto> {
+    const scenario = await this.loadScenarioOrThrow(id, userId)
+
+    return this.scenariosMapper.toDto(scenario)
+  }
+
+  async update(
+    id: number,
+    userId: number,
+    { name, plantings }: UpdateScenarioRequestDto,
+  ): Promise<ScenarioDto> {
+    const scenario = await this.loadScenarioOrThrow(id, userId)
+
+    if (name) {
+      this.checkNameLength(name)
+      scenario.name = name
+    }
+
+    if (plantings) {
+      Object.assign(
+        scenario,
+        this.scenariosMapper.toContent(
+          plantings,
+          await this.calculate({ plantings }),
+        ),
+      )
+    }
+
+    return this.scenariosMapper.toDto(
+      await this.scenarioRepository.save(scenario),
+    )
+  }
+
+  async delete(id: number, userId: number): Promise<void> {
+    const { affected } = await this.scenarioRepository.delete({ id, userId })
+
+    if (!affected) {
+      throw new NotFoundException(`Scenario ${id} not found`)
+    }
+  }
 
   async calculate({
     plantings,
@@ -81,6 +179,29 @@ export class ScenariosService {
       plantableAreas,
       this.scenariosMapper.toUncertainties(plantings, paramsSnapshot, ranges),
     )
+  }
+
+  private async loadScenarioOrThrow(
+    id: number,
+    userId: number,
+  ): Promise<ScenarioEntity> {
+    const scenario = await this.scenarioRepository.findOneBy({ id, userId })
+
+    if (!scenario) {
+      throw new NotFoundException(`Scenario ${id} not found`)
+    }
+
+    return scenario
+  }
+
+  private checkNameLength(name: string): void {
+    const maxLength = Number(this.configService.get('SCENARIO_NAME_MAX_LENGTH'))
+
+    if (name.length > maxLength) {
+      throw new BadRequestException(
+        `The name must have at most ${maxLength} characters`,
+      )
+    }
   }
 
   private async checkPlantings(
