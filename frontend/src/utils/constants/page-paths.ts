@@ -3,4 +3,5 @@ export const PAGE_PATHS = {
   LOGIN: '/login',
   REGISTRATION: '/registration',
   SCENARIOS: '/scenarios',
+  RECOMMENDATIONS: '/recommendations',
 } as const

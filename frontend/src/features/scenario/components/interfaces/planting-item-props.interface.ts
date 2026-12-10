@@ -10,6 +10,7 @@ export interface PlantingItemProps {
   number: number
   isSelected: boolean
   isOverlapping: boolean
+  isReadOnly: boolean
   onSelect: () => void
   onUpdate: (changes: Partial<ScenarioPlanting>) => void
   onRemove: () => void

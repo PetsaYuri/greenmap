@@ -5,7 +5,7 @@ import type { ScenarioPlantingDraft } from '../interfaces/scenario-planting-draf
 export function toOpenedScenario(
   { id, name, baseline_version_id, forecast }: Scenario,
   savedPlantings: ScenarioPlantingDraft[],
-  ownerId: number,
+  ownerId: number | null,
 ): OpenedScenario {
   return {
     id,

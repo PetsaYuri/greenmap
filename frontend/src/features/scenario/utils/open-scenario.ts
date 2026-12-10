@@ -1,9 +1,8 @@
-import { getScenario } from '../api/get-scenario'
+import type { Scenario } from '@/shared/interfaces/scenario.interface'
 import { storeOpenedScenario, storePlantings } from './scenario-storage'
 import { toOpenedScenario } from './to-opened-scenario'
 
-export async function openScenario(id: number, ownerId: number): Promise<void> {
-  const scenario = await getScenario(id)
+export function openScenario(scenario: Scenario, ownerId: number | null): void {
   const plantings = scenario.plantings.map((planting) => ({
     ...planting,
     id: crypto.randomUUID(),

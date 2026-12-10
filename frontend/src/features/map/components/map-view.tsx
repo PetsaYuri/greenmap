@@ -189,9 +189,11 @@ export function MapView() {
   )
 
   const openedScenario =
-    storedScenario && storedScenario.ownerId === user?.id
+    storedScenario &&
+    (storedScenario.ownerId === null || storedScenario.ownerId === user?.id)
       ? storedScenario
       : null
+  const isReadOnly = openedScenario?.ownerId === null && !user
   const savedCalculation =
     openedScenario &&
     calculablePlantings.length === plantings.length &&
@@ -301,6 +303,7 @@ export function MapView() {
             plantings={plantings}
             selectedPlantingId={selectedPlantingId}
             overlappingPlantingIds={overlappingPlantingIds}
+            isReadOnly={isReadOnly}
             onPlantingCreate={addPlanting}
             onPlantingChange={(id, geometry) =>
               updatePlanting(id, { geometry })
@@ -325,6 +328,7 @@ export function MapView() {
             onPlantingUpdate={updatePlanting}
             onPlantingRemove={removePlanting}
             openedScenario={openedScenario}
+            isReadOnly={isReadOnly}
             currentBaselineId={currentBaseline?.id ?? null}
             onScenarioSaved={handleScenarioSaved}
             onScenarioClose={closeScenario}

@@ -24,6 +24,7 @@ export function PlantingDrawControl({
   plantings,
   selectedPlantingId,
   overlappingPlantingIds,
+  isReadOnly,
   onPlantingCreate,
   onPlantingChange,
   onPlantingRemove,
@@ -89,21 +90,6 @@ export function PlantingDrawControl({
       panes: { layerPane: PLANTING_PANE_NAME },
       pathOptions: { className: 'planting', pmIgnore: false },
     })
-    map.pm.addControls({
-      position: 'topleft',
-      drawPolygon: true,
-      editMode: true,
-      removalMode: true,
-      drawMarker: false,
-      drawCircleMarker: false,
-      drawPolyline: false,
-      drawRectangle: false,
-      drawCircle: false,
-      drawText: false,
-      dragMode: false,
-      cutPolygon: false,
-      rotateMode: false,
-    })
     restorePlantings()
 
     const onCreate = ({ layer }: { layer: L.Layer }) => {
@@ -125,11 +111,36 @@ export function PlantingDrawControl({
       map.off('pm:globaldrawmodetoggled', handleModeToggle)
       map.off('pm:globaleditmodetoggled', handleModeToggle)
       map.off('pm:globalremovalmodetoggled', handleModeToggle)
-      map.pm.removeControls()
       layers.forEach((layer) => layer.remove())
       layers.clear()
     }
   }, [map])
+
+  useEffect(() => {
+    if (isReadOnly) {
+      return
+    }
+
+    map.pm.addControls({
+      position: 'topleft',
+      drawPolygon: true,
+      editMode: true,
+      removalMode: true,
+      drawMarker: false,
+      drawCircleMarker: false,
+      drawPolyline: false,
+      drawRectangle: false,
+      drawCircle: false,
+      drawText: false,
+      dragMode: false,
+      cutPolygon: false,
+      rotateMode: false,
+    })
+
+    return () => {
+      map.pm.removeControls()
+    }
+  }, [map, isReadOnly])
 
   useEffect(() => {
     map.pm.setLang(GEOMAN_LANGUAGES[locale] ?? 'en')
