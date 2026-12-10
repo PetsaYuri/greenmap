@@ -1,5 +1,11 @@
 import type { MultiPolygon } from 'geojson'
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm'
+import {
+  Column,
+  Entity,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+  VersionColumn,
+} from 'typeorm'
 import { numericTransformer } from '../utils/database/transformers/numeric.transformer.js'
 import { OsmType } from '../utils/osm/enums/osm-type.enum.js'
 import { AgeCategory } from '../shared/enums/age-category.js'
@@ -54,4 +60,13 @@ export class GreenAreaEntity {
     srid: 4326,
   })
   areaBoundary: MultiPolygon
+
+  @VersionColumn()
+  version: number
+
+  @UpdateDateColumn({ name: 'changed_at', type: 'timestamptz' })
+  changedAt: Date
+
+  @Column({ name: 'valid_to', type: 'timestamptz', nullable: true })
+  validTo: Date | null
 }

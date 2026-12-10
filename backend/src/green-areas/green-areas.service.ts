@@ -1,20 +1,29 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common'
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import type { MultiPolygon } from 'geojson'
-import { Repository, SelectQueryBuilder } from 'typeorm'
+import { IsNull, Repository, SelectQueryBuilder } from 'typeorm'
 import { CitiesService } from '../cities/cities.service.js'
+import type { GeoJsonPolygonDto } from '../utils/geojson/dto/geojson-polygon.dto.js'
 import { GeodataFileReader } from '../utils/osm/geodata-file.reader.js'
 import { AppPaginationMapper } from '../utils/pagination/app-pagination.mapper.js'
 import { AppResponse } from '../utils/response/app-response.js'
 import type { GreenType } from '../shared/enums/green-type.js'
+import { CreateGreenAreaRequestDto } from './dto/create-green-area-request.dto.js'
 import { GreenAreaCollectionDto } from './dto/green-area-collection.dto.js'
 import { GreenAreaFeatureDto } from './dto/green-area-feature.dto.js'
 import { GreenAreaImportDto } from './dto/green-area-import.dto.js'
 import { GreenAreasQueryDto } from './dto/green-areas-query.dto.js'
+import { UpdateGreenAreaRequestDto } from './dto/update-green-area-request.dto.js'
 import { GreenAreaSource } from './enums/green-area-source.enum.js'
 import { GreenAreaEntity } from './green-area.entity.js'
 import { GreenAreasMapper } from './green-areas.mapper.js'
 import type { GreenAreaCandidate } from './interfaces/green-area-candidate.interface.js'
+import { CHECK_AREA_IN_CITY_QUERY } from './queries/check-area-in-city.query.js'
 import { CLIP_TO_CITY_QUERY } from './queries/clip-to-city.query.js'
 
 const GENERATED_NAME = /^([a-z]+)_(\d+)$/
@@ -63,7 +72,7 @@ export class GreenAreasService {
 
   async findById(id: number): Promise<GreenAreaFeatureDto> {
     const [feature] = await this.loadFeatures(
-      this.createReadQuery().where('green_area.id = :id', { id }),
+      this.createReadQuery().andWhere('green_area.id = :id', { id }),
     )
 
     if (!feature) {
@@ -73,10 +82,90 @@ export class GreenAreasService {
     return feature
   }
 
+  async create({
+    geometry,
+    name,
+    type,
+    crownShare,
+    age,
+  }: CreateGreenAreaRequestDto): Promise<GreenAreaFeatureDto> {
+    const cityId = await this.citiesService.getImportedCityId()
+
+    await this.checkAreaInCity(geometry, cityId)
+
+    const { id } = await this.greenAreaRepository.save(
+      this.greenAreaRepository.create({
+        cityId,
+        name,
+        type,
+        crownShare: crownShare ?? null,
+        age,
+        source: GreenAreaSource.MANUAL,
+        areaBoundary: {
+          type: 'MultiPolygon',
+          coordinates: [geometry.coordinates],
+        },
+      }),
+    )
+
+    return this.findById(id)
+  }
+
+  async update(
+    id: number,
+    changes: UpdateGreenAreaRequestDto,
+  ): Promise<GreenAreaFeatureDto> {
+    const greenArea = await this.loadGreenAreaOrThrow(id)
+
+    await this.greenAreaRepository.save(
+      this.greenAreaRepository.merge(greenArea, changes),
+    )
+
+    return this.findById(id)
+  }
+
+  async remove(id: number): Promise<void> {
+    const greenArea = await this.loadGreenAreaOrThrow(id)
+    greenArea.validTo = new Date()
+
+    await this.greenAreaRepository.save(greenArea)
+  }
+
+  private async loadGreenAreaOrThrow(id: number): Promise<GreenAreaEntity> {
+    const greenArea = await this.greenAreaRepository.findOneBy({
+      id,
+      validTo: IsNull(),
+    })
+
+    if (!greenArea) {
+      throw new NotFoundException(`Green area ${id} not found`)
+    }
+
+    return greenArea
+  }
+
+  private async checkAreaInCity(
+    geometry: GeoJsonPolygonDto,
+    cityId: number,
+  ): Promise<void> {
+    const [{ isAccepted }]: { isAccepted: boolean }[] =
+      await this.greenAreaRepository.query(CHECK_AREA_IN_CITY_QUERY, [
+        JSON.stringify(geometry),
+        cityId,
+      ])
+
+    if (!isAccepted) {
+      throw new BadRequestException(
+        'The polygon is invalid or does not lie inside the city',
+      )
+    }
+  }
+
   private createReadQuery(): SelectQueryBuilder<GreenAreaEntity> {
     return this.greenAreaRepository
       .createQueryBuilder('green_area')
       .addSelect('ST_Area(green_area.area_boundary_m)', 'areaSquareMeters')
+      .where('green_area.validTo IS NULL')
       .orderBy('green_area.id')
   }
 
