@@ -80,4 +80,11 @@ export enum ScenarioMessageKey {
   RECOMMENDATIONS = 'recommendations',
   RECOMMENDATIONS_EMPTY = 'recommendations_empty',
   NOT_AVAILABLE = 'not_available',
+  COMPARE = 'compare',
+  COMPARE_SELECT = 'compare_select',
+  COMPARISON_TITLE = 'comparison_title',
+  COMPARISON_FAILED = 'comparison_failed',
+  COMPARISON_VERSIONS_DIFFER = 'comparison_versions_differ',
+  COLUMN_DIFFERENCE = 'column_difference',
+  IN_BOTH_SCENARIOS = 'in_both_scenarios',
 }

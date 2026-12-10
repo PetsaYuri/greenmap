@@ -150,6 +150,13 @@
     "copy_failed": "Не вдалося скопіювати посилання.",
     "recommendations": "Рекомендації",
     "recommendations_empty": "Ще немає опублікованих сценаріїв.",
-    "not_available": "Цей сценарій недоступний."
+    "not_available": "Цей сценарій недоступний.",
+    "compare": "Порівняти ({count}/2)",
+    "compare_select": "Вибрати «{name}» для порівняння",
+    "comparison_title": "Порівняння сценаріїв",
+    "comparison_failed": "Не вдалося завантажити сценарії.",
+    "comparison_versions_differ": "Сценарії використовують різні базові версії ({first} і {second}). Відкрийте старіший, натисніть «Перерахувати й зберегти» і порівняйте знову.",
+    "column_difference": "Різниця",
+    "in_both_scenarios": "В обох сценаріях"
   }
 }

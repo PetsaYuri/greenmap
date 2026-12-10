@@ -150,6 +150,13 @@
     "copy_failed": "The link could not be copied.",
     "recommendations": "Recommendations",
     "recommendations_empty": "No scenarios have been published yet.",
-    "not_available": "This scenario is not available."
+    "not_available": "This scenario is not available.",
+    "compare": "Compare ({count}/2)",
+    "compare_select": "Select \"{name}\" for comparison",
+    "comparison_title": "Scenario comparison",
+    "comparison_failed": "The scenarios could not be loaded.",
+    "comparison_versions_differ": "The scenarios use different baseline versions ({first} and {second}). Open the older one, press \"Recalculate and save\", then compare again.",
+    "column_difference": "Difference",
+    "in_both_scenarios": "In both scenarios"
   }
 }

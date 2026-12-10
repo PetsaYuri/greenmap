@@ -34,6 +34,7 @@ export function ScenarioList() {
   > | null>(null)
   const [errorKey, setErrorKey] = useState<ScenarioMessageKey | null>(null)
   const [copiedId, setCopiedId] = useState<number | null>(null)
+  const [comparedIds, setComparedIds] = useState<number[]>([])
   const userId = user?.id
 
   useEffect(() => {
@@ -121,6 +122,20 @@ export function ScenarioList() {
     setCopiedId(id)
   }
 
+  function toggleCompared(id: number) {
+    setComparedIds((current) =>
+      current.includes(id)
+        ? current.filter((comparedId) => comparedId !== id)
+        : [...current, id],
+    )
+  }
+
+  function handleCompare() {
+    const [first, second] = comparedIds
+
+    router.push(`${PAGE_PATHS.COMPARISON}?first=${first}&second=${second}`)
+  }
+
   async function handleDelete({ id, name }: ScenarioListItem) {
     if (
       !window.confirm(
@@ -144,6 +159,10 @@ export function ScenarioList() {
       storeOpenedScenario(null)
     }
 
+    setComparedIds((current) =>
+      current.filter((comparedId) => comparedId !== id),
+    )
+
     if (response?.data.length === 1 && page > 0) {
       setPage(page - 1)
     } else {
@@ -157,9 +176,19 @@ export function ScenarioList() {
 
   return (
     <section className="mx-auto flex w-full max-w-3xl flex-col gap-3 text-gray-900">
-      <h1 className="text-xl font-semibold">
-        {translate(ScenarioMessageKey.MY_SCENARIOS)}
-      </h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold">
+          {translate(ScenarioMessageKey.MY_SCENARIOS)}
+        </h1>
+        <button
+          type="button"
+          onClick={handleCompare}
+          disabled={comparedIds.length !== 2}
+          className="rounded bg-green-700 px-3 py-1 text-sm font-medium text-white hover:bg-green-800 disabled:bg-gray-400"
+        >
+          {translate(ScenarioMessageKey.COMPARE, { count: comparedIds.length })}
+        </button>
+      </div>
 
       {errorKey && (
         <p role="alert" className="text-red-700">
@@ -179,6 +208,18 @@ export function ScenarioList() {
             key={scenario.id}
             className="flex items-center justify-between gap-4 rounded bg-white p-3 shadow"
           >
+            <input
+              type="checkbox"
+              checked={comparedIds.includes(scenario.id)}
+              disabled={
+                comparedIds.length === 2 && !comparedIds.includes(scenario.id)
+              }
+              onChange={() => toggleCompared(scenario.id)}
+              aria-label={translate(ScenarioMessageKey.COMPARE_SELECT, {
+                name: scenario.name,
+              })}
+              className="h-4 w-4"
+            />
             <ScenarioListEntry
               scenario={scenario}
               onOpen={() => handleOpen(scenario.id)}
