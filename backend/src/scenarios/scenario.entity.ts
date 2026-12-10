@@ -28,6 +28,16 @@ export class ScenarioEntity {
   @Column({ type: 'jsonb' })
   forecast: ScenarioCalculation
 
+  @Column({ name: 'is_published', type: 'boolean', default: false })
+  isPublished: boolean
+
+  @Column({
+    name: 'public_code',
+    type: 'uuid',
+    default: () => 'gen_random_uuid()',
+  })
+  publicCode: string
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date
 

@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { InjectRepository } from '@nestjs/typeorm'
-import { Repository } from 'typeorm'
+import { FindOptionsWhere, Repository } from 'typeorm'
 import { BaselineVersionEntity } from '../baselines/baseline-version.entity.js'
 import { CitiesService } from '../cities/cities.service.js'
 import { ModelParamsService } from '../model-params/model-params.service.js'
@@ -62,29 +62,17 @@ export class ScenariosService {
     )
   }
 
-  async findAll(
+  findAll(
     userId: number,
     paginationQuery: AppPaginationQueryDto,
   ): Promise<AppResponse<ScenarioListItemDto[]>> {
-    const { page, size } = paginationQuery
-    const [scenarios, total] = await this.scenarioRepository.findAndCount({
-      select: {
-        id: true,
-        name: true,
-        baselineVersionId: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-      where: { userId },
-      order: { createdAt: 'DESC' },
-      skip: page * size,
-      take: size,
-    })
+    return this.findPage({ userId }, paginationQuery)
+  }
 
-    return new AppResponse(
-      scenarios.map((scenario) => this.scenariosMapper.toListItemDto(scenario)),
-      this.appPaginationMapper.toPagination(paginationQuery, total),
-    )
+  findAllPublished(
+    paginationQuery: AppPaginationQueryDto,
+  ): Promise<AppResponse<ScenarioListItemDto[]>> {
+    return this.findPage({ isPublished: true }, paginationQuery)
   }
 
   async findById(id: number, userId: number): Promise<ScenarioDto> {
@@ -93,12 +81,29 @@ export class ScenariosService {
     return this.scenariosMapper.toDto(scenario)
   }
 
+  async findPublishedByCode(publicCode: string): Promise<ScenarioDto> {
+    const scenario = await this.scenarioRepository.findOneBy({
+      publicCode,
+      isPublished: true,
+    })
+
+    if (!scenario) {
+      throw new NotFoundException('Published scenario not found')
+    }
+
+    return this.scenariosMapper.toDto(scenario)
+  }
+
   async update(
     id: number,
     userId: number,
-    { name, plantings }: UpdateScenarioRequestDto,
+    { name, plantings, isPublished }: UpdateScenarioRequestDto,
   ): Promise<ScenarioDto> {
     const scenario = await this.loadScenarioOrThrow(id, userId)
+
+    if (isPublished !== undefined) {
+      scenario.isPublished = isPublished
+    }
 
     if (name) {
       this.checkNameLength(name)
@@ -178,6 +183,33 @@ export class ScenariosService {
       rows,
       plantableAreas,
       this.scenariosMapper.toUncertainties(plantings, paramsSnapshot, ranges),
+    )
+  }
+
+  private async findPage(
+    where: FindOptionsWhere<ScenarioEntity>,
+    paginationQuery: AppPaginationQueryDto,
+  ): Promise<AppResponse<ScenarioListItemDto[]>> {
+    const { page, size } = paginationQuery
+    const [scenarios, total] = await this.scenarioRepository.findAndCount({
+      select: {
+        id: true,
+        name: true,
+        baselineVersionId: true,
+        isPublished: true,
+        publicCode: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+      where,
+      order: { createdAt: 'DESC' },
+      skip: page * size,
+      take: size,
+    })
+
+    return new AppResponse(
+      scenarios.map((scenario) => this.scenariosMapper.toListItemDto(scenario)),
+      this.appPaginationMapper.toPagination(paginationQuery, total),
     )
   }
 
