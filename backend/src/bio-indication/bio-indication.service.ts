@@ -8,6 +8,8 @@ import { ConfigService } from '@nestjs/config'
 import { InjectRepository } from '@nestjs/typeorm'
 import { Repository } from 'typeorm'
 import { CitiesService } from '../cities/cities.service.js'
+import { SURVEY_GRID_SQUARES } from '../shared/constants/survey-grid-squares.js'
+import type { BarkGroup } from '../shared/enums/bark-group.js'
 import { ObservationStatus } from '../shared/enums/observation-status.js'
 import { OrganismGroup } from '../shared/enums/organism-group.js'
 import { AppPaginationMapper } from '../utils/pagination/app-pagination.mapper.js'
@@ -15,13 +17,16 @@ import { AppPaginationQueryDto } from '../utils/pagination/dto/app-pagination-qu
 import { AppResponse } from '../utils/response/app-response.js'
 import { BioIndicationMapper } from './bio-indication.mapper.js'
 import { BioObservationEntity } from './bio-observation.entity.js'
+import { BioCellsDto } from './dto/bio-cells.dto.js'
 import { CreateObservationRequestDto } from './dto/create-observation-request.dto.js'
 import { ObservationDto } from './dto/observation.dto.js'
 import { ReviewObservationRequestDto } from './dto/review-observation-request.dto.js'
 import { ReviewObservationDto } from './dto/review-observation.dto.js'
 import { TreeSpeciesDto } from './dto/tree-species.dto.js'
+import type { CellBioIndicator } from './interfaces/cell-bio-indicator.interface.js'
 import type { LocationCheck } from './interfaces/location-check.interface.js'
 import { CHECK_OBSERVATION_LOCATION_QUERY } from './queries/check-observation-location.query.js'
+import { FIND_CELL_BIO_INDICATORS_QUERY } from './queries/find-cell-bio-indicators.query.js'
 import { TreeSpeciesEntity } from './tree-species.entity.js'
 
 @Injectable()
@@ -44,6 +49,28 @@ export class BioIndicationService {
 
     return treeSpecies.map((species) =>
       this.bioIndicationMapper.toTreeSpeciesDto(species),
+    )
+  }
+
+  async findCellIndicators(barkGroup: BarkGroup): Promise<BioCellsDto> {
+    const cityId = await this.citiesService.getImportedCityId()
+    const indicators: CellBioIndicator[] =
+      await this.bioObservationRepository.query(
+        FIND_CELL_BIO_INDICATORS_QUERY,
+        [
+          cityId,
+          ObservationStatus.CONFIRMED,
+          barkGroup,
+          this.configService.get<number>('BIO_OBSERVATION_PERIOD_MONTHS')!,
+          SURVEY_GRID_SQUARES,
+          this.configService.get<string>('APP_TIME_ZONE')!,
+        ],
+      )
+
+    return this.bioIndicationMapper.toBioCellsDto(
+      barkGroup,
+      this.configService.get<number>('BIO_MIN_TREES_PER_CELL')!,
+      indicators,
     )
   }
 

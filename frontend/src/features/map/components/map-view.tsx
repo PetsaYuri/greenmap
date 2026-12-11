@@ -14,6 +14,10 @@ import { useAirStations } from '@/features/air-quality/hooks/use-air-stations'
 import { toAirClassNames } from '@/features/air-quality/utils/to-air-class-names'
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { BaselineRecalculationControl } from '@/features/baseline/components/baseline-recalculation-control'
+import { BioDetails } from '@/features/bio-indication/components/bio-details'
+import { BioLegend } from '@/features/bio-indication/components/bio-legend'
+import { useBioCells } from '@/features/bio-indication/hooks/use-bio-cells'
+import { toBioClassNames } from '@/features/bio-indication/utils/to-bio-class-names'
 import { CurrentBaselineLabel } from '@/features/baseline/components/current-baseline-label'
 import { useCurrentBaseline } from '@/features/baseline/hooks/use-current-baseline'
 import { getBuildings } from '@/features/building/api/get-buildings'
@@ -53,7 +57,9 @@ import { toOpenedScenario } from '@/features/scenario/utils/to-opened-scenario'
 import { toUnplantableAreas } from '@/features/scenario/utils/to-unplantable-areas'
 import { AgeCategory } from '@/shared/enums/age-category'
 import { AirQualityPeriod } from '@/shared/enums/air-quality-period'
+import { BarkGroup } from '@/shared/enums/bark-group'
 import { GreenType } from '@/shared/enums/green-type'
+import type { OrganismGroup } from '@/shared/enums/organism-group'
 import { UserRole } from '@/shared/enums/user-role'
 import type { CellProperties } from '@/shared/interfaces/cell-properties.interface'
 import type { City } from '@/shared/interfaces/city.interface'
@@ -82,6 +88,9 @@ export function MapView() {
   const [pollutant, setPollutant] = useState<AirPollutant | null>(null)
   const [airQualityPeriod, setAirQualityPeriod] = useState(AirQualityPeriod.DAY)
   const airQualityCells = useAirQualityCells(airQualityPeriod)
+  const [organismGroup, setOrganismGroup] = useState<OrganismGroup | null>(null)
+  const [barkGroup, setBarkGroup] = useState(BarkGroup.SUBNEUTRAL)
+  const bioCells = useBioCells(barkGroup)
   const airStations = useAirStations()
   const [viewMode, setViewMode] = useState(IndicatorViewMode.FORECAST)
   const [selectedCellId, setSelectedCellId] = useState<number | null>(null)
@@ -167,6 +176,14 @@ export function MapView() {
   const airClassNames = useMemo(
     () => (pollutant ? toAirClassNames(airQualityCells, pollutant) : null),
     [airQualityCells, pollutant],
+  )
+
+  const bioClassNames = useMemo(
+    () =>
+      organismGroup
+        ? toBioClassNames(bioCells?.cells ?? [], organismGroup)
+        : null,
+    [bioCells, organismGroup],
   )
 
   const selectedCell = useMemo(
@@ -362,7 +379,7 @@ export function MapView() {
           selectedCellId={selectedCellId}
           cellResults={cellResults}
           viewMode={viewMode}
-          colorClassNames={airClassNames}
+          colorClassNames={airClassNames ?? bioClassNames}
         />
         {pollutant && (
           <AirStationLayer
@@ -398,7 +415,7 @@ export function MapView() {
 
       {city && (
         <div
-          className={`absolute left-14 top-3 z-[1000] flex ${pollutant ? 'max-h-[calc(100%-31rem)]' : 'max-h-[calc(100%-28.5rem)]'}`}
+          className={`absolute left-14 top-3 z-[1000] flex ${pollutant || organismGroup ? 'max-h-[calc(100%-31rem)]' : 'max-h-[calc(100%-28.5rem)]'}`}
         >
           <PlantingPanel
             plantings={plantings}
@@ -450,13 +467,21 @@ export function MapView() {
               result={selectedCellResult}
               onClose={() => setSelectedCellId(null)}
             >
-              <AirQualityDetails
-                cell={
-                  airQualityCells.find(({ id }) => id === selectedCellId) ??
-                  null
-                }
-                period={airQualityPeriod}
-              />
+              {organismGroup ? (
+                <BioDetails
+                  cellId={selectedCell.properties.id}
+                  barkGroup={barkGroup}
+                  bioCells={bioCells}
+                />
+              ) : (
+                <AirQualityDetails
+                  cell={
+                    airQualityCells.find(({ id }) => id === selectedCellId) ??
+                    null
+                  }
+                  period={airQualityPeriod}
+                />
+              )}
             </CellPanel>
           </div>
         )}
@@ -482,10 +507,18 @@ export function MapView() {
           <IndicatorSwitcher
             indicator={indicator}
             pollutant={pollutant}
+            organismGroup={organismGroup}
             onIndicatorChange={setIndicator}
             onPollutantChange={setPollutant}
+            onOrganismGroupChange={setOrganismGroup}
           />
-          {pollutant ? (
+          {organismGroup ? (
+            <BioLegend
+              organismGroup={organismGroup}
+              barkGroup={barkGroup}
+              onBarkGroupChange={setBarkGroup}
+            />
+          ) : pollutant ? (
             <AirQualityLegend
               pollutant={pollutant}
               period={airQualityPeriod}

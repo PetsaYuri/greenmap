@@ -28,6 +28,8 @@ import { AppPaginationQueryDto } from '../utils/pagination/dto/app-pagination-qu
 import { ApiAppResponse } from '../utils/response/api-app-response.decorator.js'
 import { AppResponse } from '../utils/response/app-response.js'
 import { BioIndicationService } from './bio-indication.service.js'
+import { BioCellsQueryDto } from './dto/bio-cells-query.dto.js'
+import { BioCellsDto } from './dto/bio-cells.dto.js'
 import { CreateObservationRequestDto } from './dto/create-observation-request.dto.js'
 import { ObservationDto } from './dto/observation.dto.js'
 import { ReviewObservationRequestDto } from './dto/review-observation-request.dto.js'
@@ -44,6 +46,19 @@ export class BioIndicationController {
   @ApiAppResponse(TreeSpeciesDto, { isArray: true })
   findTreeSpecies(): Promise<TreeSpeciesDto[]> {
     return this.bioIndicationService.findTreeSpecies()
+  }
+
+  @Get('cells')
+  @ApiOperation({
+    summary: 'Get the lichen and moss indicators of the cells',
+  })
+  @ApiAppResponse(BioCellsDto)
+  @ApiBadRequestResponse({ description: 'The bark group is invalid' })
+  @ApiConflictResponse({ description: 'The city has not been imported' })
+  findCellIndicators(
+    @Query() { barkGroup }: BioCellsQueryDto,
+  ): Promise<BioCellsDto> {
+    return this.bioIndicationService.findCellIndicators(barkGroup)
   }
 
   @Get('observations')
