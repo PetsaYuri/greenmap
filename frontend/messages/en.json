@@ -41,7 +41,18 @@
     "save": "Save",
     "saved": "The observation has been saved and is waiting for review.",
     "rejected": "The observation was rejected: {details}",
-    "failed": "The observation could not be saved."
+    "failed": "The observation could not be saved.",
+    "review_title": "Review",
+    "waiting": "{count, plural, =0 {No observations are waiting for review.} one {# observation is waiting for review.} other {# observations are waiting for review.}}",
+    "place": "Location: {latitude}, {longitude} (accuracy {accuracy} m)",
+    "near_border": "Near a cell border: check the location.",
+    "possible_duplicate": "Possible duplicate: this tree may already be recorded.",
+    "photo": "Photo {number}",
+    "confirm": "Confirm",
+    "reject": "Reject",
+    "rejection_reason": "Reason for rejection",
+    "review_rejected": "The review was rejected: {details}",
+    "review_failed": "The review could not be saved."
   },
   "errors": {
     "connection": "Cannot establish a connection with the service. Please contact the administration and try again later.",

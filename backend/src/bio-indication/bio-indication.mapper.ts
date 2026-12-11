@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { plainToInstance } from 'class-transformer'
 import type { BioObservationEntity } from './bio-observation.entity.js'
 import { ObservationDto } from './dto/observation.dto.js'
+import { ReviewObservationDto } from './dto/review-observation.dto.js'
 import { TreeSpeciesDto } from './dto/tree-species.dto.js'
 import type { TreeSpeciesEntity } from './tree-species.entity.js'
 
@@ -18,6 +19,15 @@ export class BioIndicationMapper {
       nameUk,
       nameLatin,
       barkGroup,
+    })
+  }
+
+  toReviewObservationDto(
+    observation: BioObservationEntity,
+  ): ReviewObservationDto {
+    return plainToInstance(ReviewObservationDto, {
+      ...this.toObservationDto(observation),
+      photos: observation.photos,
     })
   }
 

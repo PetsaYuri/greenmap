@@ -6,6 +6,7 @@ import { PAGE_PATHS } from '@/utils/constants/page-paths'
 import { AppMessageKey } from '@/utils/i18n/enums/app-message-key.enum'
 import { ScenarioMessageKey } from '@/utils/i18n/enums/scenario-message-key.enum'
 import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.enum'
+import { ReviewLink } from './review-link'
 import { SurveyLink } from './survey-link'
 
 export function AppHeader() {
@@ -26,6 +27,7 @@ export function AppHeader() {
           {translateScenario(ScenarioMessageKey.RECOMMENDATIONS)}
         </Link>
         <SurveyLink />
+        <ReviewLink />
       </div>
 
       <div className="flex items-center gap-3">

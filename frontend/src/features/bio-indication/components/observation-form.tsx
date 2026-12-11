@@ -13,6 +13,7 @@ import type { LichenDraft } from '../interfaces/lichen-draft.interface'
 import type { PointLocation } from '../interfaces/point-location.interface'
 import { toLocalDate } from '../utils/to-local-date'
 import { toPhotoDataUrl } from '../utils/to-photo-data-url'
+import { toTreeSpeciesLabel } from '../utils/to-tree-species-label'
 import type { ObservationFormProps } from './interfaces/observation-form-props.interface'
 import { LichenFields } from './lichen-fields'
 import { LocationMapLoader } from './location-map-loader'
@@ -162,9 +163,9 @@ export function ObservationForm({
           <option value="" disabled>
             {translate(BioIndicationMessageKey.SELECT_TREE_SPECIES)}
           </option>
-          {treeSpecies.map(({ id, name_uk, name_latin }) => (
-            <option key={id} value={id}>
-              {locale === 'uk' ? `${name_uk} (${name_latin})` : name_latin}
+          {treeSpecies.map((species) => (
+            <option key={species.id} value={species.id}>
+              {toTreeSpeciesLabel(species, locale)}
             </option>
           ))}
         </select>
