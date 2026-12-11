@@ -11,7 +11,7 @@ import { CellIndicator } from '../enums/cell-indicator.enum'
 import { getChangeClassName } from '../utils/get-change-class-name'
 import type { CellPanelProps } from './interfaces/cell-panel-props.interface'
 
-export function CellPanel({ cell, result, onClose }: CellPanelProps) {
+export function CellPanel({ cell, result, onClose, children }: CellPanelProps) {
   const translate = useTranslations(TranslationNamespace.CELL)
   const format = useFormatter()
   const { inspire_code, area_square_meters, indicators } = cell.properties
@@ -128,6 +128,8 @@ export function CellPanel({ cell, result, onClose }: CellPanelProps) {
           </>
         )}
       </dl>
+
+      {children}
     </section>
   )
 }

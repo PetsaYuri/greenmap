@@ -54,6 +54,23 @@
     "rejected": "The change was rejected: {details}",
     "failed": "The change could not be saved."
   },
+  "air_quality": {
+    "title": "Air quality",
+    "pm1": "PM1",
+    "pm25": "PM2.5",
+    "pm10": "PM10",
+    "legend_title": "{name}, µg/m³",
+    "concentration": "{value} µg/m³",
+    "period_label": "Period",
+    "period_day": "Last day",
+    "period_month": "Last month",
+    "period_year": "Last year",
+    "who_ratio": "{ratio} × WHO level",
+    "no_data": "No data",
+    "station_title": "Station {name}",
+    "measured_at": "Measured {time}",
+    "source": "Source: LUN, the 'ЛУН МІСТО AIR' station network"
+  },
   "language": {
     "label": "Language"
   },

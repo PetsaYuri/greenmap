@@ -1,0 +1,17 @@
+export enum AirQualityMessageKey {
+  TITLE = 'title',
+  PM1 = 'pm1',
+  PM25 = 'pm25',
+  PM10 = 'pm10',
+  LEGEND_TITLE = 'legend_title',
+  CONCENTRATION = 'concentration',
+  PERIOD_LABEL = 'period_label',
+  PERIOD_DAY = 'period_day',
+  PERIOD_MONTH = 'period_month',
+  PERIOD_YEAR = 'period_year',
+  WHO_RATIO = 'who_ratio',
+  NO_DATA = 'no_data',
+  STATION_TITLE = 'station_title',
+  MEASURED_AT = 'measured_at',
+  SOURCE = 'source',
+}
