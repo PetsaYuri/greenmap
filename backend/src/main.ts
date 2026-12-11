@@ -1,14 +1,20 @@
 import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common'
 import { NestFactory, Reflector } from '@nestjs/core'
-import { NodeAdapter } from '@nestjs/platform-node'
+import { NodeAdapter, type NestNodeApplication } from '@nestjs/platform-node'
 import { ConfigService } from '@nestjs/config'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
 import { AppModule } from './app/app.module.js'
 import { AppPaginationInterceptor } from './utils/pagination/app-pagination.interceptor.js'
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, new NodeAdapter())
+  const app = await NestFactory.create<NestNodeApplication>(
+    AppModule,
+    new NodeAdapter(),
+  )
   const config = app.get(ConfigService)
+  app.useBodyParser('json', {
+    limit: config.get<string>('REQUEST_BODY_LIMIT')!,
+  })
   app.enableCors({
     origin: config.get<string>('FRONTEND_URL'),
     credentials: true,

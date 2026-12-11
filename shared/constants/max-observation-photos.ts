@@ -1,0 +1,1 @@
+export const MAX_OBSERVATION_PHOTOS = 3

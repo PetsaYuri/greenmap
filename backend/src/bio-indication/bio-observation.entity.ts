@@ -54,6 +54,9 @@ export class BioObservationEntity {
   @Column({ type: 'text', default: ObservationStatus.NEW })
   status: ObservationStatus
 
+  @Column({ type: 'text', array: true, select: false })
+  photos: string[]
+
   @Column({ name: 'is_near_border', type: 'boolean' })
   isNearBorder: boolean
 

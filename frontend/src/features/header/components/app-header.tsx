@@ -6,6 +6,7 @@ import { PAGE_PATHS } from '@/utils/constants/page-paths'
 import { AppMessageKey } from '@/utils/i18n/enums/app-message-key.enum'
 import { ScenarioMessageKey } from '@/utils/i18n/enums/scenario-message-key.enum'
 import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.enum'
+import { SurveyLink } from './survey-link'
 
 export function AppHeader() {
   const translate = useTranslations(TranslationNamespace.APP)
@@ -24,6 +25,7 @@ export function AppHeader() {
         <Link href={PAGE_PATHS.RECOMMENDATIONS} className="hover:underline">
           {translateScenario(ScenarioMessageKey.RECOMMENDATIONS)}
         </Link>
+        <SurveyLink />
       </div>
 
       <div className="flex items-center gap-3">

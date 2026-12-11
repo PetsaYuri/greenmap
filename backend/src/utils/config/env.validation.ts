@@ -57,4 +57,5 @@ export const envValidationSchema = Joi.object({
   AIR_QUALITY_WHO_PM10_YEAR: Joi.number().positive().required(),
   BIO_MAX_LOCATION_ACCURACY_METERS: Joi.number().positive().required(),
   APP_TIME_ZONE: Joi.string().required(),
+  REQUEST_BODY_LIMIT: Joi.string().required(),
 })

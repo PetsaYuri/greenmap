@@ -1,6 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import { Expose, Type } from 'class-transformer'
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
   ArrayUnique,
   IsArray,
   IsEnum,
@@ -15,11 +17,24 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator'
+import { MAX_OBSERVATION_PHOTOS } from '../../shared/constants/max-observation-photos.js'
 import { SURVEY_GRID_SQUARES } from '../../shared/constants/survey-grid-squares.js'
 import { OrganismGroup } from '../../shared/enums/organism-group.js'
 import { LichenSpeciesDto } from './lichen-species.dto.js'
 
 export class CreateObservationRequestDto {
+  @ApiProperty({
+    type: String,
+    isArray: true,
+    description: 'JPEG photos of the tree as data URLs',
+    example: ['data:image/jpeg;base64,/9j/4AAQSkZJRg=='],
+  })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(MAX_OBSERVATION_PHOTOS)
+  @Matches(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/, { each: true })
+  photos: string[]
+
   @ApiProperty({ type: Number, example: 22.2963 })
   @IsLongitude()
   longitude: number

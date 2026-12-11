@@ -98,6 +98,7 @@ export class BioIndicationService {
             })),
         mossSquares: isMossSurvey ? request.mossSquares : null,
         status: ObservationStatus.NEW,
+        photos: request.photos,
         isNearBorder,
         isPossibleDuplicate,
       }),
