@@ -54,6 +54,23 @@
     "rejected": "Зміну відхилено: {details}",
     "failed": "Не вдалося зберегти зміну."
   },
+  "air_quality": {
+    "title": "Якість повітря",
+    "pm1": "PM1",
+    "pm25": "PM2.5",
+    "pm10": "PM10",
+    "legend_title": "{name}, мкг/м³",
+    "concentration": "{value} мкг/м³",
+    "period_label": "Період",
+    "period_day": "Остання доба",
+    "period_month": "Останній місяць",
+    "period_year": "Останній рік",
+    "who_ratio": "{ratio} × рівень ВООЗ",
+    "no_data": "Немає даних",
+    "station_title": "Станція {name}",
+    "measured_at": "Виміряно {time}",
+    "source": "Джерело: ЛУН, мережа станцій ЛУН Місто AIR"
+  },
   "language": {
     "label": "Мова"
   },

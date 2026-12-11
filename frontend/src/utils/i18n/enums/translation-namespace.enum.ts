@@ -1,4 +1,5 @@
 export enum TranslationNamespace {
+  AIR_QUALITY = 'air_quality',
   APP = 'app',
   AUTH = 'auth',
   CELL = 'cell',

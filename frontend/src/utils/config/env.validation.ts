@@ -70,6 +70,12 @@ export const envValidationSchema = Joi.object({
     .integer()
     .positive()
     .required(),
+  NEXT_PUBLIC_API_AIR_QUALITY_CELLS_PATH: Joi.string()
+    .pattern(/^\/\S+$/)
+    .required(),
+  NEXT_PUBLIC_API_AIR_STATIONS_PATH: Joi.string()
+    .pattern(/^\/\S+$/)
+    .required(),
   NEXT_PUBLIC_API_SCENARIOS_PATH: Joi.string()
     .pattern(/^\/\S+$/)
     .required(),

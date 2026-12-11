@@ -16,6 +16,7 @@ export function CellLayer({
   selectedCellId,
   cellResults,
   viewMode,
+  colorClassNames,
 }: CellLayerProps) {
   if (cells.length === 0) {
     return null
@@ -41,10 +42,13 @@ export function CellLayer({
             : (cell.properties.indicators?.[indicator] ?? null)
         const isSelected = cell.properties.id === selectedCellId
         const isAffected = result !== undefined
-        const colorClassName =
+        const indicatorClassName =
           value === null
             ? 'cell-no-data'
             : `cell-class-${getIndicatorClassIndex(value, maxValue, indicator)}`
+        const colorClassName = colorClassNames
+          ? (colorClassNames.get(cell.properties.id) ?? 'cell-no-data')
+          : indicatorClassName
         const affectedClassName = isAffected ? ' cell-affected' : ''
         const selectedClassName = isSelected ? ' cell-selected' : ''
 

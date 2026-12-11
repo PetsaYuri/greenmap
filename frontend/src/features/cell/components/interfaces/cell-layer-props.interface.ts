@@ -11,4 +11,5 @@ export interface CellLayerProps {
   selectedCellId: number | null
   cellResults: Map<number, ScenarioCellResult>
   viewMode: IndicatorViewMode
+  colorClassNames: Map<number, string> | null
 }

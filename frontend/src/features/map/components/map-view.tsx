@@ -5,6 +5,13 @@ import type { Feature, MultiPolygon, Polygon } from 'geojson'
 import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useState } from 'react'
 import { GeoJSON, MapContainer } from 'react-leaflet'
+import { AirQualityDetails } from '@/features/air-quality/components/air-quality-details'
+import { AirQualityLegend } from '@/features/air-quality/components/air-quality-legend'
+import { AirStationLayer } from '@/features/air-quality/components/air-station-layer'
+import type { AirPollutant } from '@/features/air-quality/enums/air-pollutant.enum'
+import { useAirQualityCells } from '@/features/air-quality/hooks/use-air-quality-cells'
+import { useAirStations } from '@/features/air-quality/hooks/use-air-stations'
+import { toAirClassNames } from '@/features/air-quality/utils/to-air-class-names'
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { BaselineRecalculationControl } from '@/features/baseline/components/baseline-recalculation-control'
 import { CurrentBaselineLabel } from '@/features/baseline/components/current-baseline-label'
@@ -45,6 +52,7 @@ import { getPlantableGeometry } from '@/features/scenario/utils/get-plantable-ge
 import { toOpenedScenario } from '@/features/scenario/utils/to-opened-scenario'
 import { toUnplantableAreas } from '@/features/scenario/utils/to-unplantable-areas'
 import { AgeCategory } from '@/shared/enums/age-category'
+import { AirQualityPeriod } from '@/shared/enums/air-quality-period'
 import { GreenType } from '@/shared/enums/green-type'
 import { UserRole } from '@/shared/enums/user-role'
 import type { CellProperties } from '@/shared/interfaces/cell-properties.interface'
@@ -71,6 +79,10 @@ export function MapView() {
     [],
   )
   const [indicator, setIndicator] = useState(CellIndicator.GREENING_SHARE)
+  const [pollutant, setPollutant] = useState<AirPollutant | null>(null)
+  const [airQualityPeriod, setAirQualityPeriod] = useState(AirQualityPeriod.DAY)
+  const airQualityCells = useAirQualityCells(airQualityPeriod)
+  const airStations = useAirStations()
   const [viewMode, setViewMode] = useState(IndicatorViewMode.FORECAST)
   const [selectedCellId, setSelectedCellId] = useState<number | null>(null)
   const [areResultsCollapsed, setAreResultsCollapsed] = useState(false)
@@ -150,6 +162,11 @@ export function MapView() {
   const indicatorMaxValue = useMemo(
     () => getIndicatorMaxValue(cells, indicator),
     [cells, indicator],
+  )
+
+  const airClassNames = useMemo(
+    () => (pollutant ? toAirClassNames(airQualityCells, pollutant) : null),
+    [airQualityCells, pollutant],
   )
 
   const selectedCell = useMemo(
@@ -345,7 +362,14 @@ export function MapView() {
           selectedCellId={selectedCellId}
           cellResults={cellResults}
           viewMode={viewMode}
+          colorClassNames={airClassNames}
         />
+        {pollutant && (
+          <AirStationLayer
+            stations={airStations}
+            arePopupsDisabled={isDrawingModeOn}
+          />
+        )}
         {!isDrawingModeOn && (
           <CellClickHandler cells={cells} onCellSelect={setSelectedCellId} />
         )}
@@ -373,7 +397,9 @@ export function MapView() {
       </MapContainer>
 
       {city && (
-        <div className="absolute left-14 top-3 z-[1000] flex max-h-[calc(100%-28.5rem)]">
+        <div
+          className={`absolute left-14 top-3 z-[1000] flex ${pollutant ? 'max-h-[calc(100%-31rem)]' : 'max-h-[calc(100%-28.5rem)]'}`}
+        >
           <PlantingPanel
             plantings={plantings}
             plantableGeometries={plantableGeometries}
@@ -423,7 +449,15 @@ export function MapView() {
               cell={selectedCell}
               result={selectedCellResult}
               onClose={() => setSelectedCellId(null)}
-            />
+            >
+              <AirQualityDetails
+                cell={
+                  airQualityCells.find(({ id }) => id === selectedCellId) ??
+                  null
+                }
+                period={airQualityPeriod}
+              />
+            </CellPanel>
           </div>
         )}
       </div>
@@ -447,17 +481,32 @@ export function MapView() {
         <div className="absolute bottom-6 left-4 z-[1000] flex w-64 flex-col gap-3 rounded bg-white p-3 shadow">
           <IndicatorSwitcher
             indicator={indicator}
+            pollutant={pollutant}
             onIndicatorChange={setIndicator}
+            onPollutantChange={setPollutant}
           />
-          {calculation && (
-            <IndicatorViewModeSwitch
-              viewMode={viewMode}
-              onViewModeChange={setViewMode}
+          {pollutant ? (
+            <AirQualityLegend
+              pollutant={pollutant}
+              period={airQualityPeriod}
+              onPeriodChange={setAirQualityPeriod}
             />
-          )}
-          <IndicatorLegend indicator={indicator} maxValue={indicatorMaxValue} />
-          {currentBaseline && (
-            <CurrentBaselineLabel version={currentBaseline.id} />
+          ) : (
+            <>
+              {calculation && (
+                <IndicatorViewModeSwitch
+                  viewMode={viewMode}
+                  onViewModeChange={setViewMode}
+                />
+              )}
+              <IndicatorLegend
+                indicator={indicator}
+                maxValue={indicatorMaxValue}
+              />
+              {currentBaseline && (
+                <CurrentBaselineLabel version={currentBaseline.id} />
+              )}
+            </>
           )}
         </div>
       )}
