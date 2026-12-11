@@ -13,6 +13,7 @@ import { AppPaginationModule } from '../utils/pagination/app-pagination.module.j
 import { ModelParamsModule } from '../model-params/model-params.module.js'
 import { AppController } from './app.controller.js'
 import { AppService } from './app.service.js'
+import { CityDataLoaderService } from './city-data-loader.service.js'
 import { GreenAreasModule } from '../green-areas/green-areas.module.js'
 import { ScenariosModule } from '../scenarios/scenarios.module.js'
 import { AirQualityModule } from '../air-quality/air-quality.module.js'
@@ -52,6 +53,6 @@ import { BioIndicationModule } from '../bio-indication/bio-indication.module.js'
     BioIndicationModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, CityDataLoaderService],
 })
 export class AppModule {}

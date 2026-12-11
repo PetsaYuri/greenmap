@@ -53,6 +53,10 @@ export class BaselinesService {
     return this.baselinesMapper.toCurrentDto(baselineVersion)
   }
 
+  hasCurrentBaseline(): Promise<boolean> {
+    return this.baselineVersionRepository.existsBy({ isCurrent: true })
+  }
+
   async createBaseline(): Promise<BaselineVersionDto> {
     const cityId = await this.citiesService.getImportedCityId()
     const paramsSnapshot = await this.modelParamsService.findAllValues()
