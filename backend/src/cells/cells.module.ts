@@ -16,5 +16,6 @@ import { CellsService } from './cells.service.js'
   ],
   controllers: [CellsController],
   providers: [CellsService, CellsMapper],
+  exports: [CellsService],
 })
 export class CellsModule {}

@@ -15,5 +15,6 @@ import { ContextObjectsService } from './context-objects.service.js'
   ],
   controllers: [ContextObjectsController],
   providers: [ContextObjectsService, ContextObjectsMapper],
+  exports: [ContextObjectsService],
 })
 export class ContextObjectsModule {}

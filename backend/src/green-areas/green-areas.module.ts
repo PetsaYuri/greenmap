@@ -15,5 +15,6 @@ import { GreenAreasService } from './green-areas.service.js'
   ],
   controllers: [GreenAreasController],
   providers: [GreenAreasService, GreenAreasMapper],
+  exports: [GreenAreasService],
 })
 export class GreenAreasModule {}

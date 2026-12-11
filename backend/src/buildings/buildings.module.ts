@@ -15,5 +15,6 @@ import { BuildingsService } from './buildings.service.js'
   ],
   controllers: [BuildingsController],
   providers: [BuildingsService, BuildingsMapper],
+  exports: [BuildingsService],
 })
 export class BuildingsModule {}

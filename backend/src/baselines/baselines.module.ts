@@ -15,5 +15,6 @@ import { BaselinesService } from './baselines.service.js'
   ],
   controllers: [BaselinesController],
   providers: [BaselinesService, BaselinesMapper],
+  exports: [BaselinesService],
 })
 export class BaselinesModule {}
