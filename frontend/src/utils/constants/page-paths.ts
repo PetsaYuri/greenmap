@@ -5,4 +5,5 @@ export const PAGE_PATHS = {
   SCENARIOS: '/scenarios',
   COMPARISON: '/scenarios/compare',
   RECOMMENDATIONS: '/recommendations',
+  SURVEY: '/survey',
 } as const
