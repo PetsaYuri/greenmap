@@ -33,4 +33,12 @@ export enum BioIndicationMessageKey {
   REJECTION_REASON = 'rejection_reason',
   REVIEW_REJECTED = 'review_rejected',
   REVIEW_FAILED = 'review_failed',
+  INDICATOR_GROUP = 'indicator_group',
+  BARK_GROUP = 'bark_group',
+  BARK_ACIDIC = 'bark_acidic',
+  BARK_SUBNEUTRAL = 'bark_subneutral',
+  LICHEN_LEGEND = 'lichen_legend',
+  MOSS_LEGEND = 'moss_legend',
+  NOT_ENOUGH_DATA = 'not_enough_data',
+  TREE_COUNT = 'tree_count',
 }

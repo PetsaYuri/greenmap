@@ -1,0 +1,47 @@
+:root {
+  --bio-class-0: #ccfbf1;
+  --bio-class-1: #5eead4;
+  --bio-class-2: #14b8a6;
+  --bio-class-3: #0f766e;
+  --bio-class-4: #134e4a;
+}
+
+.bio-class-0 {
+  fill: var(--bio-class-0);
+}
+
+.bio-class-1 {
+  fill: var(--bio-class-1);
+}
+
+.bio-class-2 {
+  fill: var(--bio-class-2);
+}
+
+.bio-class-3 {
+  fill: var(--bio-class-3);
+}
+
+.bio-class-4 {
+  fill: var(--bio-class-4);
+}
+
+.bio-swatch-class-0 {
+  background-color: var(--bio-class-0);
+}
+
+.bio-swatch-class-1 {
+  background-color: var(--bio-class-1);
+}
+
+.bio-swatch-class-2 {
+  background-color: var(--bio-class-2);
+}
+
+.bio-swatch-class-3 {
+  background-color: var(--bio-class-3);
+}
+
+.bio-swatch-class-4 {
+  background-color: var(--bio-class-4);
+}

@@ -52,7 +52,15 @@
     "reject": "Reject",
     "rejection_reason": "Reason for rejection",
     "review_rejected": "The review was rejected: {details}",
-    "review_failed": "The review could not be saved."
+    "review_failed": "The review could not be saved.",
+    "indicator_group": "Bioindication",
+    "bark_group": "Bark type",
+    "bark_acidic": "Trees with acidic bark",
+    "bark_subneutral": "Trees with subneutral bark",
+    "lichen_legend": "Lichen diversity value",
+    "moss_legend": "Moss cover, %",
+    "not_enough_data": "Not enough data",
+    "tree_count": "Trees: {count} (at least {min} needed)"
   },
   "errors": {
     "connection": "Cannot establish a connection with the service. Please contact the administration and try again later.",
