@@ -2,7 +2,11 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   HttpStatus,
+  Param,
+  ParseIntPipe,
+  Patch,
   Post,
   Query,
   Req,
@@ -11,10 +15,13 @@ import {
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger'
+import { AdminOnly } from '../auth/decorators/admin-only.decorator.js'
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js'
 import type { AuthenticatedRequest } from '../auth/interfaces/authenticated-request.interface.js'
 import { AppPaginationQueryDto } from '../utils/pagination/dto/app-pagination-query.dto.js'
@@ -23,6 +30,8 @@ import { AppResponse } from '../utils/response/app-response.js'
 import { BioIndicationService } from './bio-indication.service.js'
 import { CreateObservationRequestDto } from './dto/create-observation-request.dto.js'
 import { ObservationDto } from './dto/observation.dto.js'
+import { ReviewObservationRequestDto } from './dto/review-observation-request.dto.js'
+import { ReviewObservationDto } from './dto/review-observation.dto.js'
 import { TreeSpeciesDto } from './dto/tree-species.dto.js'
 
 @ApiTags('Bioindication')
@@ -47,6 +56,38 @@ export class BioIndicationController {
     @Query() paginationQuery: AppPaginationQueryDto,
   ): Promise<AppResponse<ObservationDto[]>> {
     return this.bioIndicationService.findObservations(userId, paginationQuery)
+  }
+
+  @Get('observations/new')
+  @AdminOnly()
+  @ApiOperation({
+    summary: 'Get the observations waiting for review, oldest first',
+  })
+  @ApiAppResponse(ReviewObservationDto, { isArray: true, paginated: true })
+  findNewObservations(
+    @Query() paginationQuery: AppPaginationQueryDto,
+  ): Promise<AppResponse<ReviewObservationDto[]>> {
+    return this.bioIndicationService.findNewObservations(paginationQuery)
+  }
+
+  @Patch('observations/:id/review')
+  @AdminOnly()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Confirm an observation, optionally corrected, or reject it',
+  })
+  @ApiNoContentResponse({ description: 'The observation has been reviewed' })
+  @ApiBadRequestResponse({ description: 'A field is invalid' })
+  @ApiNotFoundResponse({ description: 'The observation does not exist' })
+  @ApiConflictResponse({
+    description: 'The observation has already been reviewed',
+  })
+  reviewObservation(
+    @Req() { userId }: AuthenticatedRequest,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() request: ReviewObservationRequestDto,
+  ): Promise<void> {
+    return this.bioIndicationService.reviewObservation(userId, id, request)
   }
 
   @Post('observations')

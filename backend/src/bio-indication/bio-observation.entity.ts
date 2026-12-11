@@ -10,6 +10,7 @@ import {
 import { ObservationStatus } from '../shared/enums/observation-status.js'
 import type { OrganismGroup } from '../shared/enums/organism-group.js'
 import type { LichenSpecies } from './interfaces/lichen-species.interface.js'
+import type { ObservationVersion } from './interfaces/observation-version.interface.js'
 import { TreeSpeciesEntity } from './tree-species.entity.js'
 
 @Entity({ name: 'bio_observations' })
@@ -56,6 +57,12 @@ export class BioObservationEntity {
 
   @Column({ type: 'text', array: true, select: false })
   photos: string[]
+
+  @Column({ name: 'rejection_reason', type: 'text', default: '' })
+  rejectionReason: string
+
+  @Column({ name: 'previous_versions', type: 'jsonb', default: [] })
+  previousVersions: ObservationVersion[]
 
   @Column({ name: 'is_near_border', type: 'boolean' })
   isNearBorder: boolean

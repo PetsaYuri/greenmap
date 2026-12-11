@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable } from '@nestjs/common'
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { InjectRepository } from '@nestjs/typeorm'
 import { Repository } from 'typeorm'
@@ -12,6 +17,8 @@ import { BioIndicationMapper } from './bio-indication.mapper.js'
 import { BioObservationEntity } from './bio-observation.entity.js'
 import { CreateObservationRequestDto } from './dto/create-observation-request.dto.js'
 import { ObservationDto } from './dto/observation.dto.js'
+import { ReviewObservationRequestDto } from './dto/review-observation-request.dto.js'
+import { ReviewObservationDto } from './dto/review-observation.dto.js'
 import { TreeSpeciesDto } from './dto/tree-species.dto.js'
 import type { LocationCheck } from './interfaces/location-check.interface.js'
 import { CHECK_OBSERVATION_LOCATION_QUERY } from './queries/check-observation-location.query.js'
@@ -62,6 +69,65 @@ export class BioIndicationService {
     )
   }
 
+  async findNewObservations(
+    paginationQuery: AppPaginationQueryDto,
+  ): Promise<AppResponse<ReviewObservationDto[]>> {
+    const { page, size } = paginationQuery
+    const [observations, total] = await this.bioObservationRepository
+      .createQueryBuilder('observation')
+      .leftJoinAndSelect('observation.treeSpecies', 'treeSpecies')
+      .addSelect('observation.photos')
+      .where('observation.status = :status', { status: ObservationStatus.NEW })
+      .orderBy('observation.createdAt', 'ASC')
+      .addOrderBy('observation.id', 'ASC')
+      .skip(page * size)
+      .take(size)
+      .getManyAndCount()
+
+    return new AppResponse(
+      observations.map((observation) =>
+        this.bioIndicationMapper.toReviewObservationDto(observation),
+      ),
+      this.appPaginationMapper.toPagination(paginationQuery, total),
+    )
+  }
+
+  async reviewObservation(
+    adminId: number,
+    id: number,
+    request: ReviewObservationRequestDto,
+  ): Promise<void> {
+    const observation = await this.loadNewObservationOrThrow(id)
+
+    if (request.status === ObservationStatus.REJECTED) {
+      await this.bioObservationRepository.update(id, {
+        status: request.status,
+        rejectionReason: request.rejectionReason,
+      })
+
+      return
+    }
+
+    const corrected = await this.toCorrectedValues(observation, request)
+    const previous = this.toSurveyValues(observation)
+    const isCorrected = JSON.stringify(corrected) !== JSON.stringify(previous)
+
+    await this.bioObservationRepository.update(id, {
+      ...corrected,
+      status: request.status,
+      previousVersions: isCorrected
+        ? [
+            ...observation.previousVersions,
+            {
+              ...previous,
+              correctedBy: adminId,
+              correctedAt: new Date().toISOString(),
+            },
+          ]
+        : observation.previousVersions,
+    })
+  }
+
   async createObservation(
     userId: number,
     request: CreateObservationRequestDto,
@@ -108,6 +174,60 @@ export class BioIndicationService {
       ...observation,
       treeSpecies,
     })
+  }
+
+  private async loadNewObservationOrThrow(
+    id: number,
+  ): Promise<BioObservationEntity> {
+    const observation = await this.bioObservationRepository.findOneBy({ id })
+
+    if (!observation) {
+      throw new NotFoundException(`Observation ${id} does not exist`)
+    }
+
+    if (observation.status !== ObservationStatus.NEW) {
+      throw new ConflictException('The observation has already been reviewed')
+    }
+
+    return observation
+  }
+
+  private async toCorrectedValues(
+    observation: BioObservationEntity,
+    request: ReviewObservationRequestDto,
+  ) {
+    const isMossSurvey = observation.organismGroup === OrganismGroup.MOSSES
+    const treeSpeciesId = request.treeSpeciesId ?? observation.treeSpeciesId
+
+    await this.loadTreeSpeciesOrThrow(treeSpeciesId)
+
+    return this.toSurveyValues({
+      treeSpeciesId,
+      lichenSpecies: isMossSurvey
+        ? observation.lichenSpecies
+        : (request.lichenSpecies ?? observation.lichenSpecies),
+      mossSquares: isMossSurvey
+        ? (request.mossSquares ?? observation.mossSquares)
+        : observation.mossSquares,
+    })
+  }
+
+  private toSurveyValues({
+    treeSpeciesId,
+    lichenSpecies,
+    mossSquares,
+  }: Pick<
+    BioObservationEntity,
+    'treeSpeciesId' | 'lichenSpecies' | 'mossSquares'
+  >) {
+    return {
+      treeSpeciesId,
+      lichenSpecies: lichenSpecies.map(({ name, squares }) => ({
+        name,
+        squares,
+      })),
+      mossSquares,
+    }
   }
 
   private checkAccuracy(accuracyMeters: number): void {
