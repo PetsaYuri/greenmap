@@ -58,6 +58,7 @@ export const envValidationSchema = Joi.object({
   BIO_MAX_LOCATION_ACCURACY_METERS: Joi.number().positive().required(),
   BIO_MIN_TREES_PER_CELL: Joi.number().integer().positive().required(),
   BIO_OBSERVATION_PERIOD_MONTHS: Joi.number().integer().positive().required(),
+  BIO_PLANNED_TREES_PER_CELL: Joi.number().integer().positive().required(),
   APP_TIME_ZONE: Joi.string().required(),
   REQUEST_BODY_LIMIT: Joi.string().required(),
 })

@@ -17,6 +17,7 @@
     "start:dev": "node ../scripts/sync-shared.mjs --watch -- nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
+    "bio:stability": "node dist/bio-indication/commands/check-bio-stability.js",
     "lint": "oxlint src/ test/",
     "pretest": "node ../scripts/sync-shared.mjs",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
