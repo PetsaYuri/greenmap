@@ -1,0 +1,16 @@
+export const MODEL_PARAM_KEYS = {
+  CROWN_SHARE_FOREST: 'crown_share.forest',
+  CROWN_SHARE_PARK: 'crown_share.park',
+  CROWN_SHARE_SQUARE: 'crown_share.square',
+  CROWN_SHARE_LAWN: 'crown_share.lawn',
+  AGE_COEFFICIENT_YOUNG: 'age_coefficient.young',
+  COOLING_COEFFICIENT: 'cooling_coefficient',
+  CO2_ABSORPTION: 'co2_absorption',
+  POLLUTANT_REMOVAL: 'pollutant_removal',
+  ACCESS_RADIUS: 'access_radius',
+  STATION_RADIUS: 'station_radius',
+  IDW_POWER: 'idw_power',
+  IDW_MIN_DISTANCE: 'idw_min_distance',
+  MIN_GREEN_AREA: 'min_green_area',
+  CELL_SIZE: 'cell_size',
+} as const
