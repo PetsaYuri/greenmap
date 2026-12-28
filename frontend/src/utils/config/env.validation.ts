@@ -133,4 +133,9 @@ export const envValidationSchema = Joi.object({
     .integer()
     .positive()
     .required(),
+  NEXT_PUBLIC_API_LOAD_ALL_TIMEOUT_MS: Joi.number()
+    .integer()
+    .min(Joi.ref('NEXT_PUBLIC_API_REQUEST_TIMEOUT_MS'))
+    .max(Joi.ref('NEXT_PUBLIC_API_RECALCULATION_TIMEOUT_MS'))
+    .required(),
 })

@@ -27,6 +27,7 @@ Lists take `AppPaginationQueryDto` (directly or by extending it), which validate
 ### Exceptions
 
 - Paths listed in `APP_PAGINATION_EXCLUDED_PATHS` (`.env`, comma separated) are not wrapped; today that is `/health`.
+- `GET /api/v1/buildings` and `GET /api/v1/context-objects` accept `load_all=true`. PostGIS then builds the whole `{ data, pagination: null }` response in one query, and the service returns it as a `StreamableFile`, which the interceptor does not wrap. `page` and `size` are ignored, and the browser caches the response for `LOAD_ALL_CACHE_SECONDS` (`.env`). A field added to one of these DTOs must also be added to its `select-all-*.query.ts`.
 - Error responses keep the standard NestJS format.
 
 ### Order of global interceptors

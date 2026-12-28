@@ -7,6 +7,8 @@ import {
   Post,
   Query,
   Res,
+  StreamableFile,
+  UseInterceptors,
 } from '@nestjs/common'
 import { HttpAdapterHost } from '@nestjs/core'
 import {
@@ -19,6 +21,7 @@ import {
 import { AdminOnly } from '../auth/decorators/admin-only.decorator.js'
 import { ApiAppResponse } from '../utils/response/api-app-response.decorator.js'
 import { AppResponse } from '../utils/response/app-response.js'
+import { LoadAllCacheInterceptor } from '../utils/response/load-all-cache.interceptor.js'
 import { ContextObjectsService } from './context-objects.service.js'
 import { ContextObjectCollectionDto } from './dto/context-object-collection.dto.js'
 import { ContextObjectFeatureDto } from './dto/context-object-feature.dto.js'
@@ -39,11 +42,12 @@ export class ContextObjectsController {
   })
   @ApiAppResponse(ContextObjectCollectionDto, { paginated: true })
   @ApiBadRequestResponse({
-    description: 'Invalid city_id, category, page or size',
+    description: 'Invalid city_id, category, page, size or load_all',
   })
+  @UseInterceptors(LoadAllCacheInterceptor)
   findAll(
     @Query() contextObjectsQuery: ContextObjectsQueryDto,
-  ): Promise<AppResponse<ContextObjectCollectionDto>> {
+  ): Promise<AppResponse<ContextObjectCollectionDto> | StreamableFile> {
     return this.contextObjectsService.findAll(contextObjectsQuery)
   }
 

@@ -7,6 +7,8 @@ import {
   Post,
   Query,
   Res,
+  StreamableFile,
+  UseInterceptors,
 } from '@nestjs/common'
 import { HttpAdapterHost } from '@nestjs/core'
 import {
@@ -19,6 +21,7 @@ import {
 import { AdminOnly } from '../auth/decorators/admin-only.decorator.js'
 import { ApiAppResponse } from '../utils/response/api-app-response.decorator.js'
 import { AppResponse } from '../utils/response/app-response.js'
+import { LoadAllCacheInterceptor } from '../utils/response/load-all-cache.interceptor.js'
 import { BuildingsService } from './buildings.service.js'
 import { BuildingCollectionDto } from './dto/building-collection.dto.js'
 import { BuildingFeatureDto } from './dto/building-feature.dto.js'
@@ -36,10 +39,13 @@ export class BuildingsController {
   @Get()
   @ApiOperation({ summary: 'Get buildings, filtered by city and map area' })
   @ApiAppResponse(BuildingCollectionDto, { paginated: true })
-  @ApiBadRequestResponse({ description: 'Invalid city_id, bbox, page or size' })
+  @ApiBadRequestResponse({
+    description: 'Invalid city_id, bbox, page, size or load_all',
+  })
+  @UseInterceptors(LoadAllCacheInterceptor)
   findAll(
     @Query() buildingsQuery: BuildingsQueryDto,
-  ): Promise<AppResponse<BuildingCollectionDto>> {
+  ): Promise<AppResponse<BuildingCollectionDto> | StreamableFile> {
     return this.buildingsService.findAll(buildingsQuery)
   }
 

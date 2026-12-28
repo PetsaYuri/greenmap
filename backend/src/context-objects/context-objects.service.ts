@@ -1,4 +1,9 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common'
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  StreamableFile,
+} from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { InjectRepository } from '@nestjs/typeorm'
 import type { MultiPolygon } from 'geojson'
@@ -15,6 +20,7 @@ import { ContextObjectFeatureDto } from './dto/context-object-feature.dto.js'
 import { ContextObjectImportDto } from './dto/context-object-import.dto.js'
 import { ContextObjectsQueryDto } from './dto/context-objects-query.dto.js'
 import type { ContextCandidate } from './interfaces/context-candidate.interface.js'
+import { SELECT_ALL_CONTEXT_OBJECTS_QUERY } from './queries/select-all-context-objects.query.js'
 import { SELECT_CONTEXT_OBJECTS_IN_CITY_QUERY } from './queries/select-context-objects-in-city.query.js'
 
 @Injectable()
@@ -33,8 +39,13 @@ export class ContextObjectsService {
 
   async findAll(
     contextObjectsQuery: ContextObjectsQueryDto,
-  ): Promise<AppResponse<ContextObjectCollectionDto>> {
-    const { cityId, category, page, size } = contextObjectsQuery
+  ): Promise<AppResponse<ContextObjectCollectionDto> | StreamableFile> {
+    const { cityId, category, page, size, loadAll } = contextObjectsQuery
+
+    if (loadAll) {
+      return this.loadAllContextObjects(contextObjectsQuery)
+    }
+
     const contextObjectQuery = this.createReadQuery()
 
     if (cityId) {
@@ -68,6 +79,19 @@ export class ContextObjectsService {
     }
 
     return feature
+  }
+
+  private async loadAllContextObjects({
+    cityId,
+    category,
+  }: ContextObjectsQueryDto): Promise<StreamableFile> {
+    const [{ body }]: { body: string }[] =
+      await this.contextObjectRepository.query(
+        SELECT_ALL_CONTEXT_OBJECTS_QUERY,
+        [cityId ?? null, category ?? null],
+      )
+
+    return new StreamableFile(Buffer.from(body), { type: 'application/json' })
   }
 
   private createReadQuery(): SelectQueryBuilder<ContextObjectEntity> {

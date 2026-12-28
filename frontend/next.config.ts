@@ -70,6 +70,8 @@ const { error, value: env } = envValidationSchema.validate({
     process.env.NEXT_PUBLIC_MAP_PLANTINGS_PANE_Z_INDEX,
   NEXT_PUBLIC_API_REQUEST_TIMEOUT_MS:
     process.env.NEXT_PUBLIC_API_REQUEST_TIMEOUT_MS,
+  NEXT_PUBLIC_API_LOAD_ALL_TIMEOUT_MS:
+    process.env.NEXT_PUBLIC_API_LOAD_ALL_TIMEOUT_MS,
 })
 
 if (error) {

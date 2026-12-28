@@ -10,9 +10,9 @@ import {
   IsPositive,
 } from 'class-validator'
 import { toNumberArray } from '../../utils/functions/to-number-array.js'
-import { AppPaginationQueryDto } from '../../utils/pagination/dto/app-pagination-query.dto.js'
+import { LoadAllQueryDto } from '../../utils/pagination/dto/load-all-query.dto.js'
 
-export class BuildingsQueryDto extends AppPaginationQueryDto {
+export class BuildingsQueryDto extends LoadAllQueryDto {
   @Expose({ name: 'city_id', toClassOnly: true })
   @ApiPropertyOptional({
     name: 'city_id',
