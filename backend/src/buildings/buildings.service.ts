@@ -1,4 +1,9 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common'
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  StreamableFile,
+} from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { InjectRepository } from '@nestjs/typeorm'
 import { Repository, SelectQueryBuilder } from 'typeorm'
@@ -14,6 +19,7 @@ import { BuildingFeatureDto } from './dto/building-feature.dto.js'
 import { BuildingImportDto } from './dto/building-import.dto.js'
 import { BuildingsQueryDto } from './dto/buildings-query.dto.js'
 import type { BuildingCandidate } from './interfaces/building-candidate.interface.js'
+import { SELECT_ALL_BUILDINGS_QUERY } from './queries/select-all-buildings.query.js'
 import { SELECT_BUILDINGS_IN_CITY_QUERY } from './queries/select-buildings-in-city.query.js'
 
 @Injectable()
@@ -32,8 +38,13 @@ export class BuildingsService {
 
   async findAll(
     buildingsQuery: BuildingsQueryDto,
-  ): Promise<AppResponse<BuildingCollectionDto>> {
-    const { cityId, bbox, page, size } = buildingsQuery
+  ): Promise<AppResponse<BuildingCollectionDto> | StreamableFile> {
+    const { cityId, bbox, page, size, loadAll } = buildingsQuery
+
+    if (loadAll) {
+      return this.loadAllBuildings(buildingsQuery)
+    }
+
     const buildingQuery = this.createReadQuery()
 
     if (cityId) {
@@ -69,6 +80,18 @@ export class BuildingsService {
     }
 
     return feature
+  }
+
+  private async loadAllBuildings({
+    cityId,
+    bbox,
+  }: BuildingsQueryDto): Promise<StreamableFile> {
+    const [{ body }]: { body: string }[] = await this.buildingRepository.query(
+      SELECT_ALL_BUILDINGS_QUERY,
+      [cityId ?? null, bbox ?? null],
+    )
+
+    return new StreamableFile(Buffer.from(body), { type: 'application/json' })
   }
 
   private createReadQuery(): SelectQueryBuilder<BuildingEntity> {

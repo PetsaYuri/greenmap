@@ -1,5 +1,6 @@
 import {
   Injectable,
+  StreamableFile,
   type CallHandler,
   type ExecutionContext,
   type NestInterceptor,
@@ -27,7 +28,8 @@ export class AppPaginationInterceptor implements NestInterceptor {
       map((result: unknown) => {
         if (
           this.excludedPaths.includes(path) ||
-          result instanceof AppResponse
+          result instanceof AppResponse ||
+          result instanceof StreamableFile
         ) {
           return result
         }

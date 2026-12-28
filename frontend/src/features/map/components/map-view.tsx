@@ -70,6 +70,7 @@ import type { Scenario } from '@/shared/interfaces/scenario.interface'
 import { MapMessageKey } from '@/utils/i18n/enums/map-message-key.enum'
 import { TranslationNamespace } from '@/utils/i18n/enums/translation-namespace.enum'
 import { MAP_CENTER, MAP_ZOOM } from '../config/map.config'
+import { MapDataLoading } from './map-data-loading'
 
 export function MapView() {
   const translate = useTranslations(TranslationNamespace.MAP)
@@ -107,6 +108,7 @@ export function MapView() {
   )
   const [isDrawingModeOn, setIsDrawingModeOn] = useState(false)
   const [isCityMissing, setIsCityMissing] = useState(false)
+  const [isDataLoading, setIsDataLoading] = useState(true)
   const [loadError, setLoadError] = useState<unknown>(null)
 
   useEffect(() => {
@@ -157,6 +159,10 @@ export function MapView() {
       } catch (error) {
         if (!isCancelled) {
           setLoadError(error)
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsDataLoading(false)
         }
       }
     }
@@ -543,6 +549,8 @@ export function MapView() {
           )}
         </div>
       )}
+
+      {isDataLoading && <MapDataLoading />}
 
       {isCityMissing && (
         <p className="absolute left-1/2 top-4 z-[1000] -translate-x-1/2 rounded bg-white px-4 py-2 shadow">

@@ -61,4 +61,5 @@ export const envValidationSchema = Joi.object({
   BIO_PLANNED_TREES_PER_CELL: Joi.number().integer().positive().required(),
   APP_TIME_ZONE: Joi.string().required(),
   REQUEST_BODY_LIMIT: Joi.string().required(),
+  LOAD_ALL_CACHE_SECONDS: Joi.number().integer().min(0).required(),
 })
